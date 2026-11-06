@@ -2,70 +2,54 @@
 title: "AI Use"
 ---
 
-## Proposed AI-Supported Extension
+# AI Use Log
 
-The group proposes a **natural-language model interpretation assistant** for the Airbnb price analysis. The assistant will help travelers, hosts, and other nontechnical readers understand the baseline and expanded regression results. After the group fits the expanded models, a user could ask which listing characteristics were retained by LASSO, how the selected model compares with the baseline, or how to interpret a particular coefficient. The assistant would translate the model output into plain language while distinguishing statistical association from prediction and avoiding causal claims.
+## AI-Supported Extension: Interactive Airbnb Pricing Advisor
 
-This extension is intended to improve communication of the analysis; it will not replace the statistical modeling, predictor-selection, or validation methods required for the project. The group will provide the assistant with actual fitted-model output rather than asking it to invent or estimate results.
+Our selected AI-supported extension is an interactive Airbnb Pricing Advisor that communicates the results of our regression analysis to Airbnb hosts and travelers.
 
-## Analysis the Extension Will Explain
+Our preliminary baseline regression found positive associations between nightly Airbnb prices and both bedroom count and average review rating. However, the model explained approximately 33.8% of the variation in log nightly prices. We believe an interactive application would make these findings more accessible and demonstrate how our regression model can be used to estimate prices for hypothetical listings.
 
-The response variable is `log(mean_price)`, the log of each listing's mean nightly calendar price. The baseline model is:
+The application will allow users to enter characteristics of an Airbnb listing and receive an estimated nightly price from our final regression model. An AI-assisted explanation will then describe the prediction and explain how the listing's characteristics relate to the model's results.
 
-```{r}
-library(tidyverse)
-library(lubridate)
-library(scales)
-```
+The regression model will perform the actual calculations. AI will assist with implementing the application and communicating its statistical results. This extension will supplement, rather than replace, our required regression analysis.
 
-```{r}
-airbnb_dat = read.csv("data/airbnb_seattle_merged.csv")
+## AI Assistance and Implementation
 
-listing_summary <- airbnb_dat |>
-  filter(available == TRUE, !is.na(price), price > 0) |>
-  group_by(id) |>
-  summarise(
-    mean_price = mean(price, na.rm = TRUE),
-    bedrooms = first(na.omit(bedrooms)),
-    average_rating = first(na.omit(review_scores_rating)),
-    .groups = "drop"
-  ) |>
-  filter(
-    is.finite(mean_price),
-    !is.na(bedrooms),
-    !is.na(average_rating)
-  )
+**AI system:** ChatGPT
 
-#| eval: false
-baseline_mod <- lm(
-  log(mean_price) ~ bedrooms + average_rating,
-  data = listing_summary
-)
+**Date:** [11/6/2026]
 
-summary(baseline_mod)
-```
+We plan to use AI assistance for:
+- Developing the interactive application in R and Quarto.
+- Connecting user inputs to predictions from our fitted regression model.
+- Developing clear explanations of model predictions for nontechnical users.
+- Troubleshooting implementation issues and reviewing the application's functionality.
 
-The preliminary baseline results indicate positive associations between average nightly price and both bedroom count and overall review rating. Holding review rating constant, each additional bedroom was associated with an estimated 47.2% higher average nightly price. Holding bedroom count constant, each one-point increase in average review rating was associated with an estimated 0.44% higher average nightly price. Both associations were statistically significant at the 0.001 level. The model's \(R^2\) was 0.338, meaning the two predictors explained about 33.8% of the variation in log mean nightly prices in this sample.
+**Substantive prompt used:**
 
-The expanded analysis will consider additional candidate predictors, subject to data availability and data-quality checks:
+[Insert the exact prompt used to ask AI to help implement the Airbnb Pricing Advisor.]
 
-- Location: `latitude` and `longitude`.
-- Property: `property_type`, `bedrooms`, `bathrooms`, `accommodates`, and `beds`.
-- Host: host tenure derived from `host_since` and `host_response_rate`.
-- Reviews: `average_rating`, `review_scores_value`, and `number_of_reviews`.
+**Suggestions accepted or adapted:**
 
-The group plans to use LASSO with `lambda.min` and `lambda.1se` to identify candidate predictor sets, cross-validation to compare predictive performance, and BIC to compare appropriate unshrunk candidate models. The baseline model explains about one-third of the variation in log nightly prices, leaving room to investigate whether additional listing, host, and location characteristics improve the analysis. Because the data are observational, the assistant must not describe estimated relationships as causal effects.
+[Describe the AI suggestions that we implemented and any changes we made to them.]
 
-## Planned Verification Checks
+**Suggestions rejected or corrected:**
 
-The group plans to verify the assistant's output using at least two independent checks that do not rely on another AI response:
+[Describe any suggestions that were inaccurate, unnecessary, or inconsistent with our statistical analysis.]
 
-1. **Numerical and model-output check:** Compare every coefficient, percentage interpretation, selected predictor, cross-validation result, and model-fit statistic stated by the assistant against the corresponding R output. For coefficient interpretations, independently calculate the percentage change from the fitted log-scale coefficient using \(100(\exp(\hat\beta)-1)\), where appropriate. Check any predicted prices against values calculated with R's `predict()` function.
+## Verification
 
-2. **Independent interpretation check:** Have a group member compare the assistant's explanation with the fitted model formula and output. Confirm that it identifies the correct response and predictors, explains which variables are held constant when interpreting a coefficient, distinguishes `lambda.min` from `lambda.1se`, and describes observational findings as associations rather than causes. Any explanation that cannot be supported by the model output will be revised or rejected.
+We plan to independently verify the application using two checks.
 
-The group will retain examples of assistant explanations and document the corresponding R output and manual checks as evidence in the final project.
+**1. Numerical Prediction Verification**
 
-## AI Use Disclosure and Record
+We will compare the nightly price displayed by the application with a direct prediction generated using R's `predict()` function and our final regression model. We will test multiple hypothetical listings to ensure that the application consistently reports the correct model predictions.
 
-The project proposal states that ChatGPT was used to create plots, filter the dataset to the desired rows, and assist with writing the data summary. ChatGPT was also used to help organize and revise the project's Quarto checkpoint pages. The group will update this disclosure as additional AI tools are used during the project.
+**2. Statistical Interpretation Verification**
+
+We will compare the application's AI-generated explanations with the actual regression coefficients and model output. We will manually verify that the explanations accurately describe the direction of predictor relationships and do not make unsupported causal claims.
+
+## Remaining Limitations
+
+The pricing advisor will depend on the variables included in our final regression model and the quality of the underlying dataset. Its predictions represent estimated prices based on observed historical listings, not guaranteed market prices. AI-generated explanations may also contain errors, so users should interpret them alongside the actual statistical results.

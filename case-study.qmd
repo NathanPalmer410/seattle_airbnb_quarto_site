@@ -40,6 +40,29 @@ The fitted lines describe the direction of these relationships but do not adjust
 The baseline model predicts log mean nightly price using bedroom count and average review rating:
 
 ```{r}
+library(tidyverse)
+library(lubridate)
+library(scales)
+```
+
+```{r}
+airbnb_dat = read.csv("data/airbnb_seattle_merged.csv")
+
+listing_summary <- airbnb_dat |>
+  filter(available == TRUE, !is.na(price), price > 0) |>
+  group_by(id) |>
+  summarise(
+    mean_price = mean(price, na.rm = TRUE),
+    bedrooms = first(na.omit(bedrooms)),
+    average_rating = first(na.omit(review_scores_rating)),
+    .groups = "drop"
+  ) |>
+  filter(
+    is.finite(mean_price),
+    !is.na(bedrooms),
+    !is.na(average_rating)
+  )
+
 #| eval: false
 baseline_mod <- lm(
   log(mean_price) ~ bedrooms + average_rating,
@@ -64,6 +87,16 @@ Holding average rating constant, each additional bedroom was associated with an 
 These results do not establish causation. Other variables, including neighborhood, property type, and guest capacity, may help explain price differences and may improve the model.
 
 ## Planned Model Development
+
+We plan to expand our analysis by considering additional predictors, including:
+
+Location: latitude and longitude
+
+Property characteristics: property type, bedrooms, bathrooms, beds, and guest capacity (accommodates)
+
+Host characteristics: years as a host and host response rate
+
+Review characteristics: average review score, value rating, and number of reviews
 
 ### Predictor Selection and Shrinkage
 

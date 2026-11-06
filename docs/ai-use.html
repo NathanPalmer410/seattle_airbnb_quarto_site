@@ -20,41 +20,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -153,10 +118,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#proposed-ai-supported-extension" id="toc-proposed-ai-supported-extension" class="nav-link active" data-scroll-target="#proposed-ai-supported-extension">Proposed AI-Supported Extension</a></li>
-  <li><a href="#analysis-the-extension-will-explain" id="toc-analysis-the-extension-will-explain" class="nav-link" data-scroll-target="#analysis-the-extension-will-explain">Analysis the Extension Will Explain</a></li>
-  <li><a href="#planned-verification-checks" id="toc-planned-verification-checks" class="nav-link" data-scroll-target="#planned-verification-checks">Planned Verification Checks</a></li>
-  <li><a href="#ai-use-disclosure-and-record" id="toc-ai-use-disclosure-and-record" class="nav-link" data-scroll-target="#ai-use-disclosure-and-record">AI Use Disclosure and Record</a></li>
+  <li><a href="#ai-use-log" id="toc-ai-use-log" class="nav-link active" data-scroll-target="#ai-use-log">AI Use Log</a>
+  <ul class="collapse">
+  <li><a href="#ai-supported-extension-interactive-airbnb-pricing-advisor" id="toc-ai-supported-extension-interactive-airbnb-pricing-advisor" class="nav-link" data-scroll-target="#ai-supported-extension-interactive-airbnb-pricing-advisor">AI-Supported Extension: Interactive Airbnb Pricing Advisor</a></li>
+  <li><a href="#ai-assistance-and-implementation" id="toc-ai-assistance-and-implementation" class="nav-link" data-scroll-target="#ai-assistance-and-implementation">AI Assistance and Implementation</a></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
+  <li><a href="#remaining-limitations" id="toc-remaining-limitations" class="nav-link" data-scroll-target="#remaining-limitations">Remaining Limitations</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -182,123 +150,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="proposed-ai-supported-extension" class="level2">
-<h2 class="anchored" data-anchor-id="proposed-ai-supported-extension">Proposed AI-Supported Extension</h2>
-<p>The group proposes a <strong>natural-language model interpretation assistant</strong> for the Airbnb price analysis. The assistant will help travelers, hosts, and other nontechnical readers understand the baseline and expanded regression results. After the group fits the expanded models, a user could ask which listing characteristics were retained by LASSO, how the selected model compares with the baseline, or how to interpret a particular coefficient. The assistant would translate the model output into plain language while distinguishing statistical association from prediction and avoiding causal claims.</p>
-<p>This extension is intended to improve communication of the analysis; it will not replace the statistical modeling, predictor-selection, or validation methods required for the project. The group will provide the assistant with actual fitted-model output rather than asking it to invent or estimate results.</p>
+<section id="ai-use-log" class="level1">
+<h1>AI Use Log</h1>
+<section id="ai-supported-extension-interactive-airbnb-pricing-advisor" class="level2">
+<h2 class="anchored" data-anchor-id="ai-supported-extension-interactive-airbnb-pricing-advisor">AI-Supported Extension: Interactive Airbnb Pricing Advisor</h2>
+<p>Our selected AI-supported extension is an interactive Airbnb Pricing Advisor that communicates the results of our regression analysis to Airbnb hosts and travelers.</p>
+<p>Our preliminary baseline regression found positive associations between nightly Airbnb prices and both bedroom count and average review rating. However, the model explained approximately 33.8% of the variation in log nightly prices. We believe an interactive application would make these findings more accessible and demonstrate how our regression model can be used to estimate prices for hypothetical listings.</p>
+<p>The application will allow users to enter characteristics of an Airbnb listing and receive an estimated nightly price from our final regression model. An AI-assisted explanation will then describe the prediction and explain how the listing’s characteristics relate to the model’s results.</p>
+<p>The regression model will perform the actual calculations. AI will assist with implementing the application and communicating its statistical results. This extension will supplement, rather than replace, our required regression analysis.</p>
 </section>
-<section id="analysis-the-extension-will-explain" class="level2">
-<h2 class="anchored" data-anchor-id="analysis-the-extension-will-explain">Analysis the Extension Will Explain</h2>
-<p>The response variable is <code>log(mean_price)</code>, the log of each listing’s mean nightly calendar price. The baseline model is:</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stderr">
-<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.2.1     ✔ readr     2.2.0
-✔ forcats   1.0.1     ✔ stringr   1.6.0
-✔ ggplot2   4.0.3     ✔ tibble    3.3.1
-✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-✔ purrr     1.2.2     
-── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-✖ dplyr::filter() masks stats::filter()
-✖ dplyr::lag()    masks stats::lag()
-ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
-</div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Attaching package: 'scales'
-
-The following object is masked from 'package:purrr':
-
-    discard
-
-The following object is masked from 'package:readr':
-
-    col_factor</code></pre>
-</div>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>airbnb_dat <span class="ot">=</span> <span class="fu">read.csv</span>(<span class="st">"data/airbnb_seattle_merged.csv"</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>listing_summary <span class="ot">&lt;-</span> airbnb_dat <span class="sc">|&gt;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(available <span class="sc">==</span> <span class="cn">TRUE</span>, <span class="sc">!</span><span class="fu">is.na</span>(price), price <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_price =</span> <span class="fu">mean</span>(price, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">bedrooms =</span> <span class="fu">first</span>(<span class="fu">na.omit</span>(bedrooms)),</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">average_rating =</span> <span class="fu">first</span>(<span class="fu">na.omit</span>(review_scores_rating)),</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">is.finite</span>(mean_price),</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(bedrooms),</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(average_rating)</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>baseline_mod <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">log</span>(mean_price) <span class="sc">~</span> bedrooms <span class="sc">+</span> average_rating,</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> listing_summary</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(baseline_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Call:
-lm(formula = log(mean_price) ~ bedrooms + average_rating, data = listing_summary)
-
-Residuals:
-     Min       1Q   Median       3Q      Max 
--1.58664 -0.32204  0.00219  0.33739  1.88194 
-
-Coefficients:
-               Estimate Std. Error t value Pr(&gt;|t|)    
-(Intercept)    3.818860   0.121172  31.516  &lt; 2e-16 ***
-bedrooms       0.386290   0.009785  39.478  &lt; 2e-16 ***
-average_rating 0.004344   0.001275   3.407 0.000664 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-Residual standard error: 0.4695 on 3092 degrees of freedom
-Multiple R-squared:  0.3379,    Adjusted R-squared:  0.3374 
-F-statistic: 788.8 on 2 and 3092 DF,  p-value: &lt; 2.2e-16</code></pre>
-</div>
-</div>
-<p>The preliminary baseline results indicate positive associations between average nightly price and both bedroom count and overall review rating. Holding review rating constant, each additional bedroom was associated with an estimated 47.2% higher average nightly price. Holding bedroom count constant, each one-point increase in average review rating was associated with an estimated 0.44% higher average nightly price. Both associations were statistically significant at the 0.001 level. The model’s (R^2) was 0.338, meaning the two predictors explained about 33.8% of the variation in log mean nightly prices in this sample.</p>
-<p>The expanded analysis will consider additional candidate predictors, subject to data availability and data-quality checks:</p>
-<ul>
-<li>Location: <code>latitude</code> and <code>longitude</code>.</li>
-<li>Property: <code>property_type</code>, <code>bedrooms</code>, <code>bathrooms</code>, <code>accommodates</code>, and <code>beds</code>.</li>
-<li>Host: host tenure derived from <code>host_since</code> and <code>host_response_rate</code>.</li>
-<li>Reviews: <code>average_rating</code>, <code>review_scores_value</code>, and <code>number_of_reviews</code>.</li>
-</ul>
-<p>The group plans to use LASSO with <code>lambda.min</code> and <code>lambda.1se</code> to identify candidate predictor sets, cross-validation to compare predictive performance, and BIC to compare appropriate unshrunk candidate models. The baseline model explains about one-third of the variation in log nightly prices, leaving room to investigate whether additional listing, host, and location characteristics improve the analysis. Because the data are observational, the assistant must not describe estimated relationships as causal effects.</p>
+<section id="ai-assistance-and-implementation" class="level2">
+<h2 class="anchored" data-anchor-id="ai-assistance-and-implementation">AI Assistance and Implementation</h2>
+<p><strong>AI system:</strong> ChatGPT</p>
+<p><strong>Date:</strong> [11/6/2026]</p>
+<p>We plan to use AI assistance for: - Developing the interactive application in R and Quarto. - Connecting user inputs to predictions from our fitted regression model. - Developing clear explanations of model predictions for nontechnical users. - Troubleshooting implementation issues and reviewing the application’s functionality.</p>
+<p><strong>Substantive prompt used:</strong></p>
+<p>[Insert the exact prompt used to ask AI to help implement the Airbnb Pricing Advisor.]</p>
+<p><strong>Suggestions accepted or adapted:</strong></p>
+<p>[Describe the AI suggestions that we implemented and any changes we made to them.]</p>
+<p><strong>Suggestions rejected or corrected:</strong></p>
+<p>[Describe any suggestions that were inaccurate, unnecessary, or inconsistent with our statistical analysis.]</p>
 </section>
-<section id="planned-verification-checks" class="level2">
-<h2 class="anchored" data-anchor-id="planned-verification-checks">Planned Verification Checks</h2>
-<p>The group plans to verify the assistant’s output using at least two independent checks that do not rely on another AI response:</p>
-<ol type="1">
-<li><p><strong>Numerical and model-output check:</strong> Compare every coefficient, percentage interpretation, selected predictor, cross-validation result, and model-fit statistic stated by the assistant against the corresponding R output. For coefficient interpretations, independently calculate the percentage change from the fitted log-scale coefficient using (100(()-1)), where appropriate. Check any predicted prices against values calculated with R’s <code>predict()</code> function.</p></li>
-<li><p><strong>Independent interpretation check:</strong> Have a group member compare the assistant’s explanation with the fitted model formula and output. Confirm that it identifies the correct response and predictors, explains which variables are held constant when interpreting a coefficient, distinguishes <code>lambda.min</code> from <code>lambda.1se</code>, and describes observational findings as associations rather than causes. Any explanation that cannot be supported by the model output will be revised or rejected.</p></li>
-</ol>
-<p>The group will retain examples of assistant explanations and document the corresponding R output and manual checks as evidence in the final project.</p>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<p>We plan to independently verify the application using two checks.</p>
+<p><strong>1. Numerical Prediction Verification</strong></p>
+<p>We will compare the nightly price displayed by the application with a direct prediction generated using R’s <code>predict()</code> function and our final regression model. We will test multiple hypothetical listings to ensure that the application consistently reports the correct model predictions.</p>
+<p><strong>2. Statistical Interpretation Verification</strong></p>
+<p>We will compare the application’s AI-generated explanations with the actual regression coefficients and model output. We will manually verify that the explanations accurately describe the direction of predictor relationships and do not make unsupported causal claims.</p>
 </section>
-<section id="ai-use-disclosure-and-record" class="level2">
-<h2 class="anchored" data-anchor-id="ai-use-disclosure-and-record">AI Use Disclosure and Record</h2>
-<p>The project proposal states that ChatGPT was used to create plots, filter the dataset to the desired rows, and assist with writing the data summary. ChatGPT was also used to help organize and revise the project’s Quarto checkpoint pages. The group will update this disclosure as additional AI tools are used during the project.</p>
+<section id="remaining-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="remaining-limitations">Remaining Limitations</h2>
+<p>The pricing advisor will depend on the variables included in our final regression model and the quality of the underlying dataset. Its predictions represent estimated prices based on observed historical listings, not guaranteed market prices. AI-generated explanations may also contain errors, so users should interpret them alongside the actual statistical results.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
