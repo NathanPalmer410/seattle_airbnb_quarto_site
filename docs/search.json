@@ -1,0 +1,156 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "",
+    "text": "Nathan Palmer\nHyrum Gao"
+  },
+  {
+    "objectID": "index.html#group-members",
+    "href": "index.html#group-members",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "",
+    "text": "Nathan Palmer\nHyrum Gao"
+  },
+  {
+    "objectID": "index.html#research-question",
+    "href": "index.html#research-question",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "Research Question",
+    "text": "Research Question\nAmong Seattle Airbnb listings in this dataset, how is nightly price associated with the number of bedrooms and the listing’s average review rating?"
+  },
+  {
+    "objectID": "index.html#project-overview",
+    "href": "index.html#project-overview",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "Project Overview",
+    "text": "Project Overview\nThis project examines the relationship between Seattle Airbnb listing prices, bedroom count, and average review rating. The intended audience is travelers comparing Airbnb options and hosts deciding how to price their listings.\nThe response variable is the listing’s mean nightly calendar price in US dollars. Because the calendar file contains repeated daily observations for each property, available positive calendar prices are averaged to create one mean nightly price per listing. This avoids treating repeated dates for the same property as separate listings."
+  },
+  {
+    "objectID": "index.html#data-source",
+    "href": "index.html#data-source",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "Data Source",
+    "text": "Data Source\nThe project uses the Seattle Airbnb listings and calendar files distributed through Kaggle’s Seattle Airbnb dataset.\n\nThe calendar file contains listing-date records, availability, and nightly prices.\nThe listings file contains listing-level property, host, location, and review characteristics.\nThe files are joined using calendar listing_id and listings id.\n\nThe proposal reports 1,393,570 listing-date rows and 3,818 distinct listings before the listing-level analysis. Listings with missing bedroom counts, average ratings, or usable prices are excluded from the corresponding model and plots."
+  },
+  {
+    "objectID": "index.html#preliminary-findings",
+    "href": "index.html#preliminary-findings",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "Preliminary Findings",
+    "text": "Preliminary Findings\nThe proposal’s baseline model uses log mean nightly price as the response and bedroom count and average review rating as predictors.\n\nEach additional bedroom was associated with an estimated 47.2% higher mean nightly price, holding average rating constant.\nA one-point increase in average review rating was associated with an estimated 0.44% higher mean nightly price, holding bedroom count constant.\nBoth associations were statistically significant at the 0.001 level.\nThe model’s adjusted (R^2) was approximately 0.337, so the two predictors explained about 33.8% of the variation in log mean nightly price.\n\nThese are associations from observational data, not evidence that changing bedroom count or ratings causes a change in price. The project will investigate whether additional listing characteristics improve the model."
+  },
+  {
+    "objectID": "index.html#explore-the-project",
+    "href": "index.html#explore-the-project",
+    "title": "Seattle Airbnb Prices by Bedrooms and Average Rating",
+    "section": "Explore the Project",
+    "text": "Explore the Project\n\nRead the case study for the data, preliminary analysis, baseline model, and planned methods.\nRead the AI-use page for the proposed AI extension and planned verification checks."
+  },
+  {
+    "objectID": "ai-use.html",
+    "href": "ai-use.html",
+    "title": "AI Use",
+    "section": "",
+    "text": "The group proposes a natural-language model interpretation assistant for the Airbnb price analysis. The assistant will help travelers, hosts, and other nontechnical readers understand the baseline and expanded regression results. After the group fits the expanded models, a user could ask which listing characteristics were retained by LASSO, how the selected model compares with the baseline, or how to interpret a particular coefficient. The assistant would translate the model output into plain language while distinguishing statistical association from prediction and avoiding causal claims.\nThis extension is intended to improve communication of the analysis; it will not replace the statistical modeling, predictor-selection, or validation methods required for the project. The group will provide the assistant with actual fitted-model output rather than asking it to invent or estimate results."
+  },
+  {
+    "objectID": "ai-use.html#proposed-ai-extension",
+    "href": "ai-use.html#proposed-ai-extension",
+    "title": "AI Use",
+    "section": "",
+    "text": "The group proposes a natural-language explanation assistant for the project’s Airbnb price model. A user could ask a plain-language question about how bedroom count or average review rating relates to the model’s estimated nightly price. The assistant would translate model output into an accessible explanation while clearly distinguishing association from causation.\nThis is a proposed extension based on the project’s regression analysis. The group should revise this section if it selects a different AI feature."
+  },
+  {
+    "objectID": "ai-use.html#intended-use",
+    "href": "ai-use.html#intended-use",
+    "title": "AI Use",
+    "section": "Intended Use",
+    "text": "Intended Use\nThe extension is intended to help travelers and hosts understand the model’s findings without requiring them to interpret regression coefficients themselves. It should explain the model’s estimates and limitations, not make claims that the observational analysis cannot support."
+  },
+  {
+    "objectID": "ai-use.html#planned-verification-checks",
+    "href": "ai-use.html#planned-verification-checks",
+    "title": "AI Use",
+    "section": "Planned Verification Checks",
+    "text": "Planned Verification Checks\nThe group plans to verify the assistant’s output using at least two independent checks that do not rely on another AI response:\n\nNumerical and model-output check: Compare every coefficient, percentage interpretation, selected predictor, cross-validation result, and model-fit statistic stated by the assistant against the corresponding R output. For coefficient interpretations, independently calculate the percentage change from the fitted log-scale coefficient using (100(()-1)), where appropriate. Check any predicted prices against values calculated with R’s predict() function.\nIndependent interpretation check: Have a group member compare the assistant’s explanation with the fitted model formula and output. Confirm that it identifies the correct response and predictors, explains which variables are held constant when interpreting a coefficient, distinguishes lambda.min from lambda.1se, and describes observational findings as associations rather than causes. Any explanation that cannot be supported by the model output will be revised or rejected.\n\nThe group will retain examples of assistant explanations and document the corresponding R output and manual checks as evidence in the final project."
+  },
+  {
+    "objectID": "ai-use.html#ai-use-disclosure",
+    "href": "ai-use.html#ai-use-disclosure",
+    "title": "AI Use",
+    "section": "AI Use Disclosure",
+    "text": "AI Use Disclosure\nThe project proposal states that ChatGPT was used to create plots, filter the dataset to the desired rows, and assist with writing the data summary. Update this disclosure as additional AI tools are used during the project. Record the tool, the task it supported, and how the group checked its output."
+  },
+  {
+    "objectID": "case-study.html",
+    "href": "case-study.html",
+    "title": "Case Study",
+    "section": "",
+    "text": "Among Seattle Airbnb listings in this dataset, how is nightly price associated with the number of bedrooms and the listing’s average review rating?\nThe intended audience is travelers comparing Airbnb options and hosts deciding how to price their listings."
+  },
+  {
+    "objectID": "case-study.html#research-question-and-audience",
+    "href": "case-study.html#research-question-and-audience",
+    "title": "Case Study",
+    "section": "",
+    "text": "Among Seattle Airbnb listings in this dataset, how is nightly price associated with the number of bedrooms and the listing’s average review rating?\nThe intended audience is travelers comparing Airbnb options and hosts deciding how to price their listings."
+  },
+  {
+    "objectID": "case-study.html#data-source-and-structure",
+    "href": "case-study.html#data-source-and-structure",
+    "title": "Case Study",
+    "section": "Data Source and Structure",
+    "text": "Data Source and Structure\nThe data are the Seattle Airbnb listings and calendar files supplied for this project and distributed through Kaggle’s Seattle Airbnb dataset.\nThe calendar file contains one row per listing per calendar date, including availability and nightly price. The listings file contains one row per listing with property, host, location, and review characteristics. The files are merged using calendar listing_id and listings id.\nThe proposal reports:\n\n1,393,570 listing-date rows in the merged data.\n3,818 distinct listings.\nCalendar prices converted from dollar-formatted text to numeric US dollars.\nAvailable dates with observed positive prices retained for calculating each listing’s mean nightly price.\nOne analysis row per listing, containing mean nightly price, bedroom count, and overall review rating.\n\nListings with missing bedroom counts, ratings, or usable prices are excluded from the relevant plots and model. The listing-level price field is not used as the response; the project uses calendar prices."
+  },
+  {
+    "objectID": "case-study.html#preliminary-exploratory-analysis",
+    "href": "case-study.html#preliminary-exploratory-analysis",
+    "title": "Case Study",
+    "section": "Preliminary Exploratory Analysis",
+    "text": "Preliminary Exploratory Analysis\nThe proposal includes two initial relationships:\n\nMean nightly price versus number of bedrooms.\nMean nightly price versus overall review rating.\n\nThe fitted lines describe the direction of these relationships but do not adjust for other listing differences, such as neighborhood, property type, or guest capacity. Ratings may be missing for listings without enough reviews, so the rating plot and model may not represent every listing.\nFigures from the proposal can be added here when the group exports them as image files and places them in the images/ folder."
+  },
+  {
+    "objectID": "case-study.html#baseline-model",
+    "href": "case-study.html#baseline-model",
+    "title": "Case Study",
+    "section": "Baseline Model",
+    "text": "Baseline Model\nThe baseline model predicts log mean nightly price using bedroom count and average review rating:\n\n\nCode\nbaseline_mod &lt;- lm(\n  log(mean_price) ~ bedrooms + average_rating,\n  data = listing_summary\n)\n\nsummary(baseline_mod)\n\n\nThe proposal’s reported fitted model was:\n\n\n\nTerm\nEstimate\np-value\n\n\n\n\nIntercept\n3.818860\n&lt; 0.001\n\n\nBedrooms\n0.386290\n&lt; 0.001\n\n\nAverage rating\n0.004344\n0.000664\n\n\n\nThe model had a residual standard error of 0.4695, an (R^2) of 0.3379, and an adjusted (R^2) of 0.3374.\nHolding average rating constant, each additional bedroom was associated with an estimated 47.2% higher mean nightly price. Holding bedroom count constant, a one-point increase in average review rating was associated with an estimated 0.44% higher mean nightly price. Both associations were statistically significant at the 0.001 level.\nThese results do not establish causation. Other variables, including neighborhood, property type, and guest capacity, may help explain price differences and may improve the model."
+  },
+  {
+    "objectID": "case-study.html#planned-model-development",
+    "href": "case-study.html#planned-model-development",
+    "title": "Case Study",
+    "section": "Planned Model Development",
+    "text": "Planned Model Development\n\nPredictor Selection and Shrinkage\nThe proposal identifies LASSO as a useful way to simplify a dataset with many potential predictors and select a smaller set of influential variables. Candidate models will include the LASSO solutions associated with lambda.min and lambda.1se.\n\n\nValidation and Model Comparison\nThe group plans to use cross-validation to compare candidate models from LASSO and other appropriate models. BIC will also be used to compare unshrunk models while accounting for model complexity."
+  },
+  {
+    "objectID": "case-study.html#results-and-conclusion",
+    "href": "case-study.html#results-and-conclusion",
+    "title": "Case Study",
+    "section": "Results and Conclusion",
+    "text": "Results and Conclusion\nThis section will be updated after the group completes predictor selection, cross-validation, model comparison, and diagnostic checks.\nAt this checkpoint, the baseline results are preliminary. The analysis is observational and should be interpreted as describing associations rather than causal effects."
+  },
+  {
+    "objectID": "ai-use.html#proposed-ai-supported-extension",
+    "href": "ai-use.html#proposed-ai-supported-extension",
+    "title": "AI Use",
+    "section": "",
+    "text": "The group proposes a natural-language model interpretation assistant for the Airbnb price analysis. The assistant will help travelers, hosts, and other nontechnical readers understand the baseline and expanded regression results. After the group fits the expanded models, a user could ask which listing characteristics were retained by LASSO, how the selected model compares with the baseline, or how to interpret a particular coefficient. The assistant would translate the model output into plain language while distinguishing statistical association from prediction and avoiding causal claims.\nThis extension is intended to improve communication of the analysis; it will not replace the statistical modeling, predictor-selection, or validation methods required for the project. The group will provide the assistant with actual fitted-model output rather than asking it to invent or estimate results."
+  },
+  {
+    "objectID": "ai-use.html#analysis-the-extension-will-explain",
+    "href": "ai-use.html#analysis-the-extension-will-explain",
+    "title": "AI Use",
+    "section": "Analysis the Extension Will Explain",
+    "text": "Analysis the Extension Will Explain\nThe response variable is log(mean_price), the log of each listing’s mean nightly calendar price. The baseline model is:\n\n\nCode\nlibrary(tidyverse)\n\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.3     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\n\nCode\nlibrary(lubridate)\nlibrary(scales)\n\n\n\nAttaching package: 'scales'\n\nThe following object is masked from 'package:purrr':\n\n    discard\n\nThe following object is masked from 'package:readr':\n\n    col_factor\n\n\n\n\nCode\nairbnb_dat = read.csv(\"data/airbnb_seattle_merged.csv\")\n\nlisting_summary &lt;- airbnb_dat |&gt;\n  filter(available == TRUE, !is.na(price), price &gt; 0) |&gt;\n  group_by(id) |&gt;\n  summarise(\n    mean_price = mean(price, na.rm = TRUE),\n    bedrooms = first(na.omit(bedrooms)),\n    average_rating = first(na.omit(review_scores_rating)),\n    .groups = \"drop\"\n  ) |&gt;\n  filter(\n    is.finite(mean_price),\n    !is.na(bedrooms),\n    !is.na(average_rating)\n  )\n\n#| eval: false\nbaseline_mod &lt;- lm(\n  log(mean_price) ~ bedrooms + average_rating,\n  data = listing_summary\n)\n\nsummary(baseline_mod)\n\n\n\nCall:\nlm(formula = log(mean_price) ~ bedrooms + average_rating, data = listing_summary)\n\nResiduals:\n     Min       1Q   Median       3Q      Max \n-1.58664 -0.32204  0.00219  0.33739  1.88194 \n\nCoefficients:\n               Estimate Std. Error t value Pr(&gt;|t|)    \n(Intercept)    3.818860   0.121172  31.516  &lt; 2e-16 ***\nbedrooms       0.386290   0.009785  39.478  &lt; 2e-16 ***\naverage_rating 0.004344   0.001275   3.407 0.000664 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 0.4695 on 3092 degrees of freedom\nMultiple R-squared:  0.3379,    Adjusted R-squared:  0.3374 \nF-statistic: 788.8 on 2 and 3092 DF,  p-value: &lt; 2.2e-16\n\n\nThe preliminary baseline results indicate positive associations between average nightly price and both bedroom count and overall review rating. Holding review rating constant, each additional bedroom was associated with an estimated 47.2% higher average nightly price. Holding bedroom count constant, each one-point increase in average review rating was associated with an estimated 0.44% higher average nightly price. Both associations were statistically significant at the 0.001 level. The model’s (R^2) was 0.338, meaning the two predictors explained about 33.8% of the variation in log mean nightly prices in this sample.\nThe expanded analysis will consider additional candidate predictors, subject to data availability and data-quality checks:\n\nLocation: latitude and longitude.\nProperty: property_type, bedrooms, bathrooms, accommodates, and beds.\nHost: host tenure derived from host_since and host_response_rate.\nReviews: average_rating, review_scores_value, and number_of_reviews.\n\nThe group plans to use LASSO with lambda.min and lambda.1se to identify candidate predictor sets, cross-validation to compare predictive performance, and BIC to compare appropriate unshrunk candidate models. The baseline model explains about one-third of the variation in log nightly prices, leaving room to investigate whether additional listing, host, and location characteristics improve the analysis. Because the data are observational, the assistant must not describe estimated relationships as causal effects."
+  },
+  {
+    "objectID": "ai-use.html#ai-use-disclosure-and-record",
+    "href": "ai-use.html#ai-use-disclosure-and-record",
+    "title": "AI Use",
+    "section": "AI Use Disclosure and Record",
+    "text": "AI Use Disclosure and Record\nThe project proposal states that ChatGPT was used to create plots, filter the dataset to the desired rows, and assist with writing the data summary. ChatGPT was also used to help organize and revise the project’s Quarto checkpoint pages. The group will update this disclosure as additional AI tools are used during the project."
+  }
+]

@@ -1,0 +1,5 @@
+data/seattle_airbnb_calendar_merged.csv
+
+/.quarto/
+**/*.quarto_ipynb
+data/airbnb_seattle_merged.csv

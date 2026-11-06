@@ -1,0 +1,22 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Seattle Airbnb Prices"
+  description: "A STAT 330 project examining how Seattle Airbnb nightly prices are associated with bedroom count and average review rating."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: case-study.qmd
+        text: Case Study
+      - href: ai-use.qmd
+        text: AI Use
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-fold: true
+    smooth-scroll: true

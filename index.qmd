@@ -1,0 +1,45 @@
+---
+title: "Seattle Airbnb Prices by Bedrooms and Average Rating"
+subtitle: "STAT 330 Portfolio Project"
+---
+
+## Group Members
+
+- Nathan Palmer
+- Hyrum Gao
+
+## Research Question
+
+Among Seattle Airbnb listings in this dataset, how is nightly price associated with the number of bedrooms and the listing's average review rating?
+
+## Project Overview
+
+This project examines the relationship between Seattle Airbnb listing prices, bedroom count, and average review rating. The intended audience is travelers comparing Airbnb options and hosts deciding how to price their listings.
+
+The response variable is the listing's **mean nightly calendar price in US dollars**. Because the calendar file contains repeated daily observations for each property, available positive calendar prices are averaged to create one mean nightly price per listing. This avoids treating repeated dates for the same property as separate listings.
+
+## Data Source
+
+The project uses the Seattle Airbnb listings and calendar files distributed through [Kaggle's Seattle Airbnb dataset](https://www.kaggle.com/datasets/airbnb/seattle).
+
+- The **calendar file** contains listing-date records, availability, and nightly prices.
+- The **listings file** contains listing-level property, host, location, and review characteristics.
+- The files are joined using calendar `listing_id` and listings `id`.
+
+The proposal reports 1,393,570 listing-date rows and 3,818 distinct listings before the listing-level analysis. Listings with missing bedroom counts, average ratings, or usable prices are excluded from the corresponding model and plots.
+
+## Preliminary Findings
+
+The proposal's baseline model uses log mean nightly price as the response and bedroom count and average review rating as predictors.
+
+- Each additional bedroom was associated with an estimated **47.2% higher** mean nightly price, holding average rating constant.
+- A one-point increase in average review rating was associated with an estimated **0.44% higher** mean nightly price, holding bedroom count constant.
+- Both associations were statistically significant at the 0.001 level.
+- The model's adjusted \(R^2\) was approximately 0.337, so the two predictors explained about 33.8% of the variation in log mean nightly price.
+
+These are associations from observational data, not evidence that changing bedroom count or ratings causes a change in price. The project will investigate whether additional listing characteristics improve the model.
+
+## Explore the Project
+
+- [Read the case study](case-study.qmd) for the data, preliminary analysis, baseline model, and planned methods.
+- [Read the AI-use page](ai-use.qmd) for the proposed AI extension and planned verification checks.
