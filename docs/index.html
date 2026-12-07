@@ -6,6 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Nathan Palmer and Hyrum Gao">
+<meta name="dcterms.date" content="2026-12-06">
 
 <title>Seattle Airbnb Prices by Bedrooms and Average Rating – Seattle Airbnb Prices</title>
 <style>
@@ -19,6 +21,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -118,12 +155,16 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#group-members" id="toc-group-members" class="nav-link active" data-scroll-target="#group-members">Group Members</a></li>
-  <li><a href="#research-question" id="toc-research-question" class="nav-link" data-scroll-target="#research-question">Research Question</a></li>
-  <li><a href="#project-overview" id="toc-project-overview" class="nav-link" data-scroll-target="#project-overview">Project Overview</a></li>
-  <li><a href="#data-source" id="toc-data-source" class="nav-link" data-scroll-target="#data-source">Data Source</a></li>
-  <li><a href="#preliminary-findings" id="toc-preliminary-findings" class="nav-link" data-scroll-target="#preliminary-findings">Preliminary Findings</a></li>
-  <li><a href="#explore-the-project" id="toc-explore-the-project" class="nav-link" data-scroll-target="#explore-the-project">Explore the Project</a></li>
+  <li><a href="#the-question" id="toc-the-question" class="nav-link active" data-scroll-target="#the-question">The question</a></li>
+  <li><a href="#what-the-baseline-shows" id="toc-what-the-baseline-shows" class="nav-link" data-scroll-target="#what-the-baseline-shows">What the baseline shows</a></li>
+  <li><a href="#do-other-listing-characteristics-change-the-associations" id="toc-do-other-listing-characteristics-change-the-associations" class="nav-link" data-scroll-target="#do-other-listing-characteristics-change-the-associations">Do other listing characteristics change the associations?</a></li>
+  <li><a href="#model-diagnostics" id="toc-model-diagnostics" class="nav-link" data-scroll-target="#model-diagnostics">Model diagnostics</a></li>
+  <li><a href="#selecting-predictors-with-lasso" id="toc-selecting-predictors-with-lasso" class="nav-link" data-scroll-target="#selecting-predictors-with-lasso">Selecting predictors with LASSO</a></li>
+  <li><a href="#which-model-predicts-new-listings-best" id="toc-which-model-predicts-new-listings-best" class="nav-link" data-scroll-target="#which-model-predicts-new-listings-best">Which model predicts new listings best?</a></li>
+  <li><a href="#comparing-fitted-regression-relationships" id="toc-comparing-fitted-regression-relationships" class="nav-link" data-scroll-target="#comparing-fitted-regression-relationships">Comparing fitted regression relationships</a></li>
+  <li><a href="#ai-supported-extension" id="toc-ai-supported-extension" class="nav-link" data-scroll-target="#ai-supported-extension">AI-supported extension</a></li>
+  <li><a href="#what-this-means" id="toc-what-this-means" class="nav-link" data-scroll-target="#what-this-means">What this means</a></li>
+  <li><a href="#data-and-code" id="toc-data-and-code" class="nav-link" data-scroll-target="#data-and-code">Data and code</a></li>
   </ul>
 </nav>
     </div>
@@ -133,14 +174,26 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Seattle Airbnb Prices by Bedrooms and Average Rating</h1>
-<p class="subtitle lead">STAT 330 Portfolio Project</p>
+<p class="subtitle lead">Understanding listing characteristics and nightly pricing</p>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Nathan Palmer and Hyrum Gao </p>
+          </div>
+  </div>
     
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 6, 2026</p>
+    </div>
+  </div>
   
     
   </div>
@@ -150,48 +203,391 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="group-members" class="level2">
-<h2 class="anchored" data-anchor-id="group-members">Group Members</h2>
+<section id="the-question" class="level2">
+<h2 class="anchored" data-anchor-id="the-question">The question</h2>
+<p>On Airbnb, when hosts are setting prices, they want to ensure that their price is not too high so that nobody is renting, and not too low, where their profit is suffering. This also goes for the consumer, they want to ensure that the property they are renting is fair for the accommodations being given. This problem drives our main question: Among Seattle Airbnb listings in this dataset, can the information about the property be used to explain and predict the price of the listing?</p>
+<p>We used <a href="https://www.kaggle.com/datasets/airbnb/seattle">Seattle Airbnb Open Data</a> listings and calendar files. Each observation in our analysis represents one listing, and the response is its average advertised nightly price in US dollars across available dates with positive observed prices. Ratings are measured on a 100-point scale.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#|</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV files may be in the website folder or its parent.</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>listings_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/listings.csv"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>calendar_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/calendar.csv"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>listing_prices <span class="ot">&lt;-</span> calendar_raw <span class="sc">|&gt;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">price =</span> <span class="fu">parse_number</span>(<span class="fu">as.character</span>(price))) <span class="sc">|&gt;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(available <span class="sc">%in%</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="st">"t"</span>, <span class="st">"TRUE"</span>), <span class="fu">is.finite</span>(price), price <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(listing_id) <span class="sc">|&gt;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_price =</span> <span class="fu">mean</span>(price), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>listing_summary <span class="ot">&lt;-</span> listing_prices <span class="sc">|&gt;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(listings_raw <span class="sc">|&gt;</span> <span class="fu">select</span>(id, host_response_time, property_type,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    beds, bathrooms, bedrooms, number_of_reviews, review_scores_rating,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    accommodates), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"listing_id"</span> <span class="ot">=</span> <span class="st">"id"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">average_rating =</span> review_scores_rating) <span class="sc">|&gt;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(bedrooms), <span class="sc">!</span><span class="fu">is.na</span>(average_rating))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>model_data <span class="ot">&lt;-</span> listing_summary <span class="sc">|&gt;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(property_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"House"</span>, <span class="st">"Apartment"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">property_type =</span> <span class="fu">if_else</span>(property_type <span class="sc">==</span> <span class="st">"House"</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">host_response_time =</span> <span class="fu">na_if</span>(host_response_time, <span class="st">"N/A"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">host_response_time =</span> <span class="fu">factor</span>(host_response_time,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"within an hour"</span>, <span class="st">"within a few hours"</span>, <span class="st">"within a day"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>               <span class="st">"a few days or more"</span>)))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>pct <span class="ot">&lt;-</span> <span class="cf">function</span>(b) <span class="dv">100</span> <span class="sc">*</span> <span class="fu">expm1</span>(b)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">digits =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(x, <span class="at">digits =</span> digits, <span class="at">format =</span> <span class="st">"f"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="what-the-baseline-shows" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-baseline-shows">What the baseline shows</h2>
+<p>After excluding listings without bedroom or rating information, 3095 listings remain. Prices range from $21.18 to $1301.82.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>baseline_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(mean_price) <span class="sc">~</span> bedrooms <span class="sc">+</span> average_rating, <span class="at">data =</span> listing_summary)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(baseline_model)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(baseline_model)<span class="sc">$</span>r.squared</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(baseline_model)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> (<span class="fu">exp</span>(<span class="fu">coef</span>(baseline_model)[<span class="sc">-</span><span class="dv">1</span>]) <span class="sc">-</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The baseline models log average nightly price as a function of bedrooms and rating. The baseline model explains 33.8% of the variation in log nightly price using only the number of bedrooms and average review rating.</p>
+<p>The estimated coefficient for bedrooms is 0.3863, suggesting that each additional bedroom is associated with a 47.15% change in estimated median nightly price, holding rating constant.</p>
+<p>The estimated coefficient for average rating is 0.0043, corresponding to a 0.44% change in estimated median nightly price for each additional rating point, holding bedrooms constant.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(baseline_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(baseline_model)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(baseline_model))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(baseline_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="do-other-listing-characteristics-change-the-associations" class="level2">
+<h2 class="anchored" data-anchor-id="do-other-listing-characteristics-change-the-associations">Do other listing characteristics change the associations?</h2>
+<p>The full model includes host response time, property type, beds, bathrooms, bedrooms, number of reviews, rating and guest capacity. We chose these based on the intuition that these variables would have the greatest impact on price. Response time is categorical, with responses within an hour as the reference. After excluding incomplete records, 2546 listings remain.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>base_formula <span class="ot">&lt;-</span> <span class="fu">log</span>(mean_price) <span class="sc">~</span> bedrooms <span class="sc">+</span> average_rating</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>full_formula <span class="ot">&lt;-</span> <span class="fu">log</span>(mean_price) <span class="sc">~</span> host_response_time <span class="sc">+</span> property_type <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  beds <span class="sc">+</span> bathrooms <span class="sc">+</span> bedrooms <span class="sc">+</span> number_of_reviews <span class="sc">+</span> average_rating <span class="sc">+</span> accommodates</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>baseline_common <span class="ot">&lt;-</span> <span class="fu">lm</span>(base_formula, <span class="at">data =</span> model_data)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>expanded_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(full_formula, <span class="at">data =</span> model_data)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(expanded_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>On the common sample, the baseline explains 35.2% of log-price variation, compared with 58.2% for the full model. This is a good sign that the full model does better, but we’ll need to re-examine after testing on out-of-sample data.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(expanded_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(expanded_model)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(expanded_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="model-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="model-diagnostics">Model diagnostics</h2>
+<p>For the baseline model, the Breusch–Pagan test gave a p-value of approximately 0.001, suggesting that the constant variance assumption is violated. The Shapiro–Wilk test also rejected normality (p &lt; 0.001), although its test statistic was approximately 0.998, suggesting only a small departure from normality by this measure. Both baseline VIF values were approximately 1, indicating little evidence of multicollinearity.</p>
+<p>We also checked residual plots and ran the Breusch–Pagan test and VIF diagnostics for the full model. Its Breusch–Pagan p-value was 1.02e-11. The VIF values for beds, bedrooms, and accomodates were moderate but none exceeded 5.</p>
+<p>These assumption violations mean that we should be cautious when interpreting the results of our hypothesis tests and confidence intervals, but for this analysis we’ll focus on using cross-validation to evaluate how effective our models are at predicting nightly prices on unseen data.</p>
+</section>
+<section id="selecting-predictors-with-lasso" class="level2">
+<h2 class="anchored" data-anchor-id="selecting-predictors-with-lasso">Selecting predictors with LASSO</h2>
+<p>The full model contains several potentially redundant predictors. LASSO penalizes the absolute sizes of regression coefficients, shrinking some to zero. We used the one-standard-error rule for our selection. Shrinkage helps to create a model that is less complex than the full model and might do better on out-of-sample data.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(full_formula, model_data)[, <span class="sc">-</span><span class="dv">1</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x_base <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(base_formula, model_data)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>x_full <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(full_formula, model_data)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">log</span>(model_data<span class="sc">$</span>mean_price)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">330</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>lasso_cv <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(x, y, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">nfolds =</span> <span class="dv">10</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>                     <span class="at">type.measure =</span> <span class="st">"mse"</span>, <span class="at">standardize =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>lasso_coef <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">coef</span>(lasso_cv, <span class="at">s =</span> <span class="st">"lambda.1se"</span>))[, <span class="dv">1</span>]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>selected <span class="ot">&lt;-</span> <span class="fu">names</span>(lasso_coef)[lasso_coef <span class="sc">!=</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="fu">names</span>(lasso_coef) <span class="sc">!=</span> <span class="st">"(Intercept)"</span>]</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>lasso_cv<span class="sc">$</span>lambda.min</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>lasso_cv<span class="sc">$</span>lambda<span class="fl">.1</span>se</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(lasso_cv, <span class="at">s =</span> <span class="st">"lambda.min"</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(lasso_cv, <span class="at">s =</span> <span class="st">"lambda.1se"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>selected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>path_colors <span class="ot">&lt;-</span> <span class="fu">hcl.colors</span>(<span class="fu">ncol</span>(x), <span class="st">"Dark 3"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(<span class="fu">log</span>(lasso_cv<span class="sc">$</span>glmnet.fit<span class="sc">$</span>lambda),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">t</span>(<span class="fu">as.matrix</span>(lasso_cv<span class="sc">$</span>glmnet.fit<span class="sc">$</span>beta)), <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">col =</span> path_colors,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"Log(lambda)"</span>, <span class="at">ylab =</span> <span class="st">"Coefficient"</span>, <span class="at">main =</span> <span class="st">"LASSO paths"</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"grey70"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">colnames</span>(x), <span class="at">col =</span> path_colors, <span class="at">lty =</span> <span class="dv">1</span>,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">cex =</span> <span class="fl">0.55</span>, <span class="at">bty =</span> <span class="st">"n"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fu">log</span>(<span class="fu">c</span>(lasso_cv<span class="sc">$</span>lambda.min, lasso_cv<span class="sc">$</span>lambda<span class="fl">.1</span>se)), <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(lasso_cv)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-lasso" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lasso-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-lasso-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lasso-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: LASSO coefficient paths (left) and ten-fold cross-validation error (right). Vertical lines mark the minimum-error and one-standard-error penalties.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>At the selected penalty of 0.0307, LASSO retains 5 of 10 candidate coefficients. The retained terms are property_type, bathrooms, bedrooms, average_rating, accommodates.</p>
+</section>
+<section id="which-model-predicts-new-listings-best" class="level2">
+<h2 class="anchored" data-anchor-id="which-model-predicts-new-listings-best">Which model predicts new listings best?</h2>
+<p>We compare the baseline, full regression and LASSO using five repeats of five-fold cross-validation. All models receive the same held-out listings in each fold. LASSO’s penalty is selected using a separate ten-fold inner cross-validation within each training set, preventing the outer validation outcomes from influencing tuning. We used root mean squared error (RMSE) on the log-price scale and mean absolute error (MAE) in dollars.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matrix-based OLS uses only training-supported columns if a rare level</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># is absent from a training fold; aliased coefficients are set to zero.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ols_predict <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y, train, test) {</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">lm.fit</span>(X[train, , <span class="at">drop =</span> <span class="cn">FALSE</span>], y[train])<span class="sc">$</span>coefficients</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  b[<span class="fu">is.na</span>(b)] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop</span>(X[test, , <span class="at">drop =</span> <span class="cn">FALSE</span>] <span class="sc">%*%</span> b)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">331</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>cv_results <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="cf">function</span>(rep_id) {</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  fold <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">length.out =</span> <span class="fu">length</span>(y)))</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="cf">function</span>(k) {</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    train <span class="ot">&lt;-</span> <span class="fu">which</span>(fold <span class="sc">!=</span> k)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    test <span class="ot">&lt;-</span> <span class="fu">which</span>(fold <span class="sc">==</span> k)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    inner <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">length.out =</span> <span class="fu">length</span>(train)))</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>      x[train, , <span class="at">drop =</span> <span class="cn">FALSE</span>], y[train],</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">alpha =</span> <span class="dv">1</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">foldid =</span> inner,</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">type.measure =</span> <span class="st">"mse"</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">standardize =</span> <span class="cn">TRUE</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Predictions on log scale</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    baseline_pred <span class="ot">&lt;-</span> <span class="fu">ols_predict</span>(x_base, y, train, test)</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    expanded_pred <span class="ot">&lt;-</span> <span class="fu">ols_predict</span>(x_full, y, train, test)</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    lasso_pred <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">predict</span>(</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>      fit, x[test, , <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="at">s =</span> <span class="st">"lambda.1se"</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>      <span class="at">repeat_id =</span> rep_id,</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">fold =</span> k,</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">model =</span> <span class="fu">c</span>(<span class="st">"Baseline"</span>, <span class="st">"Expanded"</span>, <span class="st">"LASSO"</span>),</span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>      <span class="co"># RMSE on log scale</span></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>      <span class="at">rmse =</span> <span class="fu">c</span>(</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sqrt</span>(<span class="fu">mean</span>((y[test] <span class="sc">-</span> baseline_pred)<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sqrt</span>(<span class="fu">mean</span>((y[test] <span class="sc">-</span> expanded_pred)<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sqrt</span>(<span class="fu">mean</span>((y[test] <span class="sc">-</span> lasso_pred)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Mean absolute error in dollars</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>      <span class="at">mae_dollars =</span> <span class="fu">c</span>(</span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>        <span class="fu">mean</span>(<span class="fu">abs</span>(<span class="fu">exp</span>(y[test]) <span class="sc">-</span> <span class="fu">exp</span>(baseline_pred))),</span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>        <span class="fu">mean</span>(<span class="fu">abs</span>(<span class="fu">exp</span>(y[test]) <span class="sc">-</span> <span class="fu">exp</span>(expanded_pred))),</span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>        <span class="fu">mean</span>(<span class="fu">abs</span>(<span class="fu">exp</span>(y[test]) <span class="sc">-</span> <span class="fu">exp</span>(lasso_pred)))</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>cv_summary <span class="ot">&lt;-</span> cv_results <span class="sc">|&gt;</span></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(model) <span class="sc">|&gt;</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_rmse =</span> <span class="fu">mean</span>(rmse),</span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_rmse =</span> <span class="fu">sd</span>(rmse),</span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_mae_dollars =</span> <span class="fu">mean</span>(mae_dollars),</span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(mean_rmse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  cv_summary,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">2</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Model"</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mean RMSE (Log Scale)"</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SD of RMSE"</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mean Absolute Error ($)"</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-validation" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-validation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Mean and standard deviation of log-price RMSE and mean absolute error in dollars across 25 held-out folds. Fold scores are not independent.
+</figcaption>
+<div aria-describedby="tbl-validation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Mean RMSE (Log Scale)</th>
+<th style="text-align: right;">SD of RMSE</th>
+<th style="text-align: right;">Mean Absolute Error ($)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Expanded</td>
+<td style="text-align: right;">0.3766</td>
+<td style="text-align: right;">0.0104</td>
+<td style="text-align: right;">40.54</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LASSO</td>
+<td style="text-align: right;">0.3818</td>
+<td style="text-align: right;">0.0118</td>
+<td style="text-align: right;">40.87</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Baseline</td>
+<td style="text-align: right;">0.4668</td>
+<td style="text-align: right;">0.0133</td>
+<td style="text-align: right;">47.04</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The lowest mean validation RMSE belongs to the Expanded model (0.3766). Compared with the baseline, this represents a 19.3% reduction in log-scale RMSE. Based on these results, I would likely choose the LASSO model as it is the least complex while maintaining a high level of accuracy on out-of-sample predictions.</p>
+</section>
+<section id="comparing-fitted-regression-relationships" class="level2">
+<h2 class="anchored" data-anchor-id="comparing-fitted-regression-relationships">Comparing fitted regression relationships</h2>
+<p>This figure shows each of our three regressions and their performance on predictions. The black dashed line represents perfect predictions, where predicted prices equal actual prices. We see that LASSO and the full model are almost completely on top of each other, with the baseline being further off. This visual further assists in choosing LASSO as our model, although the cross-validation results provide the stronger evidence for out-of-sample performance.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(expanded_model)[, <span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>baseline_preds <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">predict</span>(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  baseline_common, <span class="at">newdata =</span> model_data</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>full_preds <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">predict</span>(</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  expanded_model, <span class="at">newdata =</span> model_data</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>lasso_preds <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">as.numeric</span>(<span class="fu">predict</span>(</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  lasso_cv, <span class="at">newx =</span> x, <span class="at">s =</span> <span class="st">"lambda.1se"</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>)))</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>comparison_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">actual =</span> model_data<span class="sc">$</span>mean_price,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Baseline =</span> baseline_preds,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">Full =</span> full_preds,</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">LASSO =</span> lasso_preds</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="sc">-</span>actual,</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Model"</span>,</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"predicted"</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(comparison_data,</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> actual, <span class="at">y =</span> predicted, <span class="at">color =</span> Model)) <span class="sc">+</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">1.2</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="dv">0</span>,</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">slope =</span> <span class="dv">1</span>,</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Actual vs. Predicted Nightly Price"</span>,</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Actual Nightly Price ($)"</span>,</span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Predicted Nightly Price ($)"</span>,</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Model"</span></span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-model-lines" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-model-lines-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-model-lines-1.png" class="img-fluid figure-img" width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-model-lines-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Actual versus fitted nightly prices for the baseline, full, and LASSO models on the common sample. Colored lines summarize the fitted predictions; the dashed line represents perfect predictions. These are in-sample predictions.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="ai-supported-extension" class="level2">
+<h2 class="anchored" data-anchor-id="ai-supported-extension">AI-supported extension</h2>
+<!-- Reserved for Hyrum: insert the actual extension, results, two independent checks, and approximately 125–175 words here.  You can use a graph or a chart if you want since I only used 3. -->
+<p><a href="./ai-use.html">AI-use record</a></p>
+</section>
+<section id="what-this-means" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-means">What this means</h2>
+<p>While our LASSO and full models explain a meaningful amount of variance in nightly prices, with an average absolute prediction error of about $40 and an average nightly price of $135, the error makes these regressions unlikely to be reliable as standalone pricing tools for hosts or renters. They could be used to get a baseline and then, based on added amenities or lack thereof that either the host or renter knows about, determine a fair price for the listing.</p>
+<p>Further analysis using encoding software to “read” the description of a listing and determine amenities and other details could be used to improve the predictive ability of the models. Going outside of Seattle, even with a broader dataset, would probably result in a worse model as prices change greatly with location.</p>
+</section>
+<section id="data-and-code" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-code">Data and code</h2>
 <ul>
-<li>Nathan Palmer</li>
-<li>Hyrum Gao</li>
-</ul>
-</section>
-<section id="research-question" class="level2">
-<h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
-<p>Among Seattle Airbnb listings in this dataset, how is nightly price associated with the number of bedrooms and the listing’s average review rating?</p>
-</section>
-<section id="project-overview" class="level2">
-<h2 class="anchored" data-anchor-id="project-overview">Project Overview</h2>
-<p>This project examines the relationship between Seattle Airbnb listing prices, bedroom count, and average review rating. The intended audience is travelers comparing Airbnb options and hosts deciding how to price their listings.</p>
-<p>The response variable is the listing’s <strong>mean nightly calendar price in US dollars</strong>. Because the calendar file contains repeated daily observations for each property, available positive calendar prices are averaged to create one mean nightly price per listing. This avoids treating repeated dates for the same property as separate listings.</p>
-</section>
-<section id="data-source" class="level2">
-<h2 class="anchored" data-anchor-id="data-source">Data Source</h2>
-<p>The project uses the Seattle Airbnb listings and calendar files distributed through <a href="https://www.kaggle.com/datasets/airbnb/seattle">Kaggle’s Seattle Airbnb dataset</a>.</p>
-<ul>
-<li>The <strong>calendar file</strong> contains listing-date records, availability, and nightly prices.</li>
-<li>The <strong>listings file</strong> contains listing-level property, host, location, and review characteristics.</li>
-<li>The files are joined using calendar <code>listing_id</code> and listings <code>id</code>.</li>
-</ul>
-<p>The proposal reports 1,393,570 listing-date rows and 3,818 distinct listings before the listing-level analysis. Listings with missing bedroom counts, average ratings, or usable prices are excluded from the corresponding model and plots.</p>
-</section>
-<section id="preliminary-findings" class="level2">
-<h2 class="anchored" data-anchor-id="preliminary-findings">Preliminary Findings</h2>
-<p>The proposal’s baseline model uses log mean nightly price as the response and bedroom count and average review rating as predictors.</p>
-<ul>
-<li>Each additional bedroom was associated with an estimated <strong>47.2% higher</strong> mean nightly price, holding average rating constant.</li>
-<li>A one-point increase in average review rating was associated with an estimated <strong>0.44% higher</strong> mean nightly price, holding bedroom count constant.</li>
-<li>Both associations were statistically significant at the 0.001 level.</li>
-<li>The model’s adjusted (R^2) was approximately 0.337, so the two predictors explained about 33.8% of the variation in log mean nightly price.</li>
-</ul>
-<p>These are associations from observational data, not evidence that changing bedroom count or ratings causes a change in price. The project will investigate whether additional listing characteristics improve the model.</p>
-</section>
-<section id="explore-the-project" class="level2">
-<h2 class="anchored" data-anchor-id="explore-the-project">Explore the Project</h2>
-<ul>
-<li><a href="./case-study.html">Read the case study</a> for the data, preliminary analysis, baseline model, and planned methods.</li>
-<li><a href="./ai-use.html">Read the AI-use page</a> for the proposed AI extension and planned verification checks.</li>
+<li><a href="https://www.kaggle.com/datasets/airbnb/seattle">Seattle Airbnb Open Data (Kaggle)</a>: download <code>listings.csv</code> and <code>calendar.csv</code> into the project folder or its parent.</li>
+<li>R packages: tidyverse, glmnet, lmtest, sandwich, car, knitr.</li>
+<li><a href="https://glmnet.stanford.edu/">glmnet documentation</a></li>
+<li><a href="./ai-use.html">AI-use record</a></li>
+<li><a href="https://github.com/NathanPalmer410/seattle_airbnb_quarto_site">Github</a></li>
 </ul>
 
 

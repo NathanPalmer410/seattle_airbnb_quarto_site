@@ -1,45 +1,347 @@
 ---
 title: "Seattle Airbnb Prices by Bedrooms and Average Rating"
-subtitle: "STAT 330 Portfolio Project"
+subtitle: "Understanding listing characteristics and nightly pricing"
+author: "Nathan Palmer and Hyrum Gao"
+date: last-modified
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  echo: true
+  warning: false
+  message: false
 ---
 
-## Group Members
+## The question
 
-- Nathan Palmer
-- Hyrum Gao
+On Airbnb, when hosts are setting prices, they want to ensure that their price is not too high so that nobody is renting, and not too low, where their profit is suffering. This also goes for the consumer, they want to ensure that the property they are renting is fair for the accommodations being given. This problem drives our main question: Among Seattle Airbnb listings in this dataset, can the information about the property be used to explain and predict the price of the listing? 
 
-## Research Question
+We used [Seattle Airbnb Open Data](https://www.kaggle.com/datasets/airbnb/seattle) listings and calendar files. Each observation in our analysis represents one listing, and the response is its average advertised nightly price in US dollars across available dates with positive observed prices. Ratings are measured on a 100-point scale.
 
-Among Seattle Airbnb listings in this dataset, how is nightly price associated with the number of bedrooms and the listing's average review rating?
+```{r}
+#| label: setup
+#|
+library(tidyverse)
+library(glmnet)
+library(lmtest)
+library(sandwich)
+library(car)
+library(knitr)
 
-## Project Overview
+# CSV files may be in the website folder or its parent.
 
-This project examines the relationship between Seattle Airbnb listing prices, bedroom count, and average review rating. The intended audience is travelers comparing Airbnb options and hosts deciding how to price their listings.
+listings_raw <- read_csv("data/listings.csv")
+calendar_raw <- read_csv("data/calendar.csv")
 
-The response variable is the listing's **mean nightly calendar price in US dollars**. Because the calendar file contains repeated daily observations for each property, available positive calendar prices are averaged to create one mean nightly price per listing. This avoids treating repeated dates for the same property as separate listings.
+listing_prices <- calendar_raw |>
+  mutate(price = parse_number(as.character(price))) |>
+  filter(available %in% c(TRUE, "t", "TRUE"), is.finite(price), price > 0) |>
+  group_by(listing_id) |>
+  summarise(mean_price = mean(price), .groups = "drop")
 
-## Data Source
+listing_summary <- listing_prices |>
+  left_join(listings_raw |> select(id, host_response_time, property_type,
+    beds, bathrooms, bedrooms, number_of_reviews, review_scores_rating,
+    accommodates), by = c("listing_id" = "id")) |>
+  rename(average_rating = review_scores_rating) |>
+  filter(!is.na(bedrooms), !is.na(average_rating))
 
-The project uses the Seattle Airbnb listings and calendar files distributed through [Kaggle's Seattle Airbnb dataset](https://www.kaggle.com/datasets/airbnb/seattle).
+model_data <- listing_summary |>
+  filter(property_type %in% c("House", "Apartment")) |>
+  mutate(property_type = if_else(property_type == "House", 1, 0),
+         host_response_time = na_if(host_response_time, "N/A")) |>
+  drop_na() |>
+  mutate(host_response_time = factor(host_response_time,
+    levels = c("within an hour", "within a few hours", "within a day",
+               "a few days or more")))
 
-- The **calendar file** contains listing-date records, availability, and nightly prices.
-- The **listings file** contains listing-level property, host, location, and review characteristics.
-- The files are joined using calendar `listing_id` and listings `id`.
+pct <- function(b) 100 * expm1(b)
+fmt <- function(x, digits = 2) formatC(x, digits = digits, format = "f")
+```
 
-The proposal reports 1,393,570 listing-date rows and 3,818 distinct listings before the listing-level analysis. Listings with missing bedroom counts, average ratings, or usable prices are excluded from the corresponding model and plots.
+## What the baseline shows
 
-## Preliminary Findings
+After excluding listings without bedroom or rating information, `r nrow(listing_summary)` listings remain. Prices range from $`r fmt(min(listing_summary$mean_price))` to $`r fmt(max(listing_summary$mean_price))`.
 
-The proposal's baseline model uses log mean nightly price as the response and bedroom count and average review rating as predictors.
+```{r}
+#| label: baseline
+#| results: hide
+baseline_model <- lm(log(mean_price) ~ bedrooms + average_rating, data = listing_summary)
+summary(baseline_model)
+summary(baseline_model)$r.squared
 
-- Each additional bedroom was associated with an estimated **47.2% higher** mean nightly price, holding average rating constant.
-- A one-point increase in average review rating was associated with an estimated **0.44% higher** mean nightly price, holding bedroom count constant.
-- Both associations were statistically significant at the 0.001 level.
-- The model's adjusted \(R^2\) was approximately 0.337, so the two predictors explained about 33.8% of the variation in log mean nightly price.
+coef(baseline_model)
 
-These are associations from observational data, not evidence that changing bedroom count or ratings causes a change in price. The project will investigate whether additional listing characteristics improve the model.
+100 * (exp(coef(baseline_model)[-1]) - 1)
+```
 
-## Explore the Project
+The baseline models log average nightly price as a function of bedrooms and rating. The baseline model explains `r round(summary(baseline_model)$r.squared * 100, 1)`% of the variation in log nightly price using only the number of bedrooms and average review rating.
 
-- [Read the case study](case-study.qmd) for the data, preliminary analysis, baseline model, and planned methods.
-- [Read the AI-use page](ai-use.qmd) for the proposed AI extension and planned verification checks.
+The estimated coefficient for bedrooms is `r round(coef(baseline_model)["bedrooms"], 4)`, suggesting that each additional bedroom is associated with a `r round(100 * (exp(coef(baseline_model)["bedrooms"]) - 1), 2)`% change in estimated median nightly price, holding rating constant.
+
+The estimated coefficient for average rating is `r round(coef(baseline_model)["average_rating"], 4)`, corresponding to a `r round(100 * (exp(coef(baseline_model)["average_rating"]) - 1), 2)`% change in estimated median nightly price for each additional rating point, holding bedrooms constant.
+
+```{r}
+#| label: diagnostics
+#| fig-show: hide
+#| results: hide
+par(mfrow = c(2, 2))
+plot(baseline_model)
+par(mfrow = c(1, 1))
+bptest(baseline_model)
+shapiro.test(residuals(baseline_model))
+vif(baseline_model)
+```
+
+
+## Do other listing characteristics change the associations?
+
+The full model includes host response time, property type, beds, bathrooms, bedrooms, number of reviews, rating and guest capacity. We chose these based on the intuition that these variables would have the greatest impact on price. Response time is categorical, with responses within an hour as the reference. After excluding incomplete records, `r nrow(model_data)` listings remain. 
+
+```{r}
+#| label: expanded
+#| results: hide
+base_formula <- log(mean_price) ~ bedrooms + average_rating
+full_formula <- log(mean_price) ~ host_response_time + property_type +
+  beds + bathrooms + bedrooms + number_of_reviews + average_rating + accommodates
+baseline_common <- lm(base_formula, data = model_data)
+expanded_model <- lm(full_formula, data = model_data)
+summary(expanded_model)
+```
+
+On the common sample, the baseline explains `r fmt(100*summary(baseline_common)$r.squared,1)`% of log-price variation, compared with `r fmt(100*summary(expanded_model)$r.squared,1)`% for the full model. This is a good sign that the full model does better, but we'll need to re-examine after testing on out-of-sample data.
+
+```{r}
+#| label: expanded-checks
+#| fig-show: hide
+#| results: hide
+par(mfrow = c(2, 2))
+plot(expanded_model)
+par(mfrow = c(1, 1))
+bptest(expanded_model)
+vif(expanded_model)
+```
+
+## Model diagnostics
+
+For the baseline model, the Breusch–Pagan test gave a p-value of approximately 0.001, suggesting that the constant variance assumption is violated. The Shapiro–Wilk test also rejected normality (p < 0.001), although its test statistic was approximately 0.998, suggesting only a small departure from normality by this measure. Both baseline VIF values were approximately 1, indicating little evidence of multicollinearity. 
+
+We also checked residual plots and ran the Breusch–Pagan test and VIF diagnostics for the full model. Its Breusch–Pagan p-value was `r format.pval(bptest(expanded_model)$p.value, digits = 3)`. The VIF values for beds, bedrooms, and accomodates were moderate but none exceeded 5.
+
+These assumption violations mean that we should be cautious when interpreting the results of our hypothesis tests and confidence intervals, but for this analysis we'll focus on using cross-validation to evaluate how effective our models are at predicting nightly prices on unseen data.
+
+## Selecting predictors with LASSO
+
+The full model contains several potentially redundant predictors. LASSO penalizes the absolute sizes of regression coefficients, shrinking some to zero. We used the one-standard-error rule for our selection. Shrinkage helps to create a model that is less complex than the full model and might do better on out-of-sample data. 
+
+```{r}
+#| label: lasso
+#| results: hide
+x <- model.matrix(full_formula, model_data)[, -1, drop = FALSE]
+x_base <- model.matrix(base_formula, model_data)
+x_full <- model.matrix(full_formula, model_data)
+y <- log(model_data$mean_price)
+set.seed(330)
+lasso_cv <- cv.glmnet(x, y, alpha = 1, nfolds = 10,
+                     type.measure = "mse", standardize = TRUE)
+lasso_coef <- as.matrix(coef(lasso_cv, s = "lambda.1se"))[, 1]
+selected <- names(lasso_coef)[lasso_coef != 0 & names(lasso_coef) != "(Intercept)"]
+lasso_cv$lambda.min
+lasso_cv$lambda.1se
+coef(lasso_cv, s = "lambda.min")
+coef(lasso_cv, s = "lambda.1se")
+selected
+```
+
+```{r}
+#| label: fig-lasso
+#| fig-cap: "LASSO coefficient paths (left) and ten-fold cross-validation error (right). Vertical lines mark the minimum-error and one-standard-error penalties."
+#| fig-width: 10
+#| fig-height: 5
+par(mfrow = c(1, 2))
+path_colors <- hcl.colors(ncol(x), "Dark 3")
+matplot(log(lasso_cv$glmnet.fit$lambda),
+        t(as.matrix(lasso_cv$glmnet.fit$beta)), type = "l", lty = 1, col = path_colors,
+        xlab = "Log(lambda)", ylab = "Coefficient", main = "LASSO paths")
+abline(h = 0, col = "grey70")
+legend("topright", legend = colnames(x), col = path_colors, lty = 1,
+       cex = 0.55, bty = "n")
+abline(v = log(c(lasso_cv$lambda.min, lasso_cv$lambda.1se)), lty = 2)
+plot(lasso_cv)
+par(mfrow = c(1, 1))
+```
+
+At the selected penalty of `r fmt(lasso_cv$lambda.1se,4)`, LASSO retains `r length(selected)` of `r ncol(x)` candidate coefficients. The retained terms are `r if(length(selected)) paste(selected, collapse = ", ") else "none"`.
+
+
+## Which model predicts new listings best?
+
+We compare the baseline, full regression and LASSO using five repeats of five-fold cross-validation. All models receive the same held-out listings in each fold. LASSO's penalty is selected using a separate ten-fold inner cross-validation within each training set, preventing the outer validation outcomes from influencing tuning. We used root mean squared error (RMSE) on the log-price scale and mean absolute error (MAE) in dollars. 
+
+```{r}
+#| label: validation
+#| results: hide
+# Matrix-based OLS uses only training-supported columns if a rare level
+# is absent from a training fold; aliased coefficients are set to zero.
+ols_predict <- function(X, y, train, test) {
+  b <- lm.fit(X[train, , drop = FALSE], y[train])$coefficients
+  b[is.na(b)] <- 0
+  drop(X[test, , drop = FALSE] %*% b)
+}
+set.seed(331)
+
+cv_results <- map_dfr(1:5, function(rep_id) {
+  fold <- sample(rep(1:5, length.out = length(y)))
+
+  map_dfr(1:5, function(k) {
+    train <- which(fold != k)
+    test <- which(fold == k)
+
+    inner <- sample(rep(1:10, length.out = length(train)))
+
+    fit <- cv.glmnet(
+      x[train, , drop = FALSE], y[train],
+      alpha = 1,
+      foldid = inner,
+      type.measure = "mse",
+      standardize = TRUE
+    )
+
+    # Predictions on log scale
+    baseline_pred <- ols_predict(x_base, y, train, test)
+    expanded_pred <- ols_predict(x_full, y, train, test)
+    lasso_pred <- drop(predict(
+      fit, x[test, , drop = FALSE], s = "lambda.1se"
+    ))
+
+    tibble(
+      repeat_id = rep_id,
+      fold = k,
+      model = c("Baseline", "Expanded", "LASSO"),
+
+      # RMSE on log scale
+      rmse = c(
+        sqrt(mean((y[test] - baseline_pred)^2)),
+        sqrt(mean((y[test] - expanded_pred)^2)),
+        sqrt(mean((y[test] - lasso_pred)^2))
+      ),
+
+      # Mean absolute error in dollars
+      mae_dollars = c(
+        mean(abs(exp(y[test]) - exp(baseline_pred))),
+        mean(abs(exp(y[test]) - exp(expanded_pred))),
+        mean(abs(exp(y[test]) - exp(lasso_pred)))
+      )
+    )
+  })
+})
+
+cv_summary <- cv_results |>
+  group_by(model) |>
+  summarise(
+    mean_rmse = mean(rmse),
+    sd_rmse = sd(rmse),
+    mean_mae_dollars = mean(mae_dollars),
+    .groups = "drop"
+  ) |>
+  arrange(mean_rmse)
+```
+
+```{r}
+#| label: tbl-validation
+#| tbl-cap: "Mean and standard deviation of log-price RMSE and mean absolute error in dollars across 25 held-out folds. Fold scores are not independent."
+kable(
+  cv_summary,
+  digits = c(0, 4, 4, 2),
+  col.names = c(
+    "Model",
+    "Mean RMSE (Log Scale)",
+    "SD of RMSE",
+    "Mean Absolute Error ($)"
+  )
+)
+```
+
+The lowest mean validation RMSE belongs to the `r cv_summary$model[1]` model (`r fmt(cv_summary$mean_rmse[1],4)`). Compared with the baseline, this represents a `r fmt(100*(1-cv_summary$mean_rmse[1]/cv_summary$mean_rmse[cv_summary$model == "Baseline"]),1)`% reduction in log-scale RMSE. Based on these results, I would likely choose the LASSO model as it is the least complex while maintaining a high level of accuracy on out-of-sample predictions. 
+
+## Comparing fitted regression relationships
+
+This figure shows each of our three regressions and their performance on predictions. The black dashed line represents perfect predictions, where predicted prices equal actual prices. We see that LASSO and the full model are almost completely on top of each other, with the baseline being further off. This visual further assists in choosing LASSO as our model, although the cross-validation results provide the stronger evidence for out-of-sample performance. 
+
+```{r}
+#| label: fig-model-lines
+#| fig-cap: "Actual versus fitted nightly prices for the baseline, full, and LASSO models on the common sample. Colored lines summarize the fitted predictions; the dashed line represents perfect predictions. These are in-sample predictions."
+#| fig-width: 9
+#| fig-height: 4.5
+x <- model.matrix(expanded_model)[, -1]
+
+baseline_preds <- exp(predict(
+  baseline_common, newdata = model_data
+))
+
+full_preds <- exp(predict(
+  expanded_model, newdata = model_data
+))
+
+lasso_preds <- exp(as.numeric(predict(
+  lasso_cv, newx = x, s = "lambda.1se"
+)))
+
+comparison_data <- tibble(
+  actual = model_data$mean_price,
+  Baseline = baseline_preds,
+  Full = full_preds,
+  LASSO = lasso_preds
+) |>
+  pivot_longer(
+    cols = -actual,
+    names_to = "Model",
+    values_to = "predicted"
+  )
+
+ggplot(comparison_data,
+       aes(x = actual, y = predicted, color = Model)) +
+  geom_point(alpha = 0.15) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = FALSE,
+    linewidth = 1.2
+  ) +
+  geom_abline(
+    intercept = 0,
+    slope = 1,
+    linetype = "dashed",
+    color = "black"
+  ) +
+  labs(
+    title = "Actual vs. Predicted Nightly Price",
+    x = "Actual Nightly Price ($)",
+    y = "Predicted Nightly Price ($)",
+    color = "Model"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+
+## AI-supported extension
+
+<!-- Reserved for Hyrum: insert the actual extension, results, two independent checks, and approximately 125–175 words here.  You can use a graph or a chart if you want since I only used 3. -->
+
+[AI-use record](ai-use.qmd)
+
+## What this means
+
+While our LASSO and full models explain a meaningful amount of variance in nightly prices, with an average absolute prediction error of about $40 and an average nightly price of $135, the error makes these regressions unlikely to be reliable as standalone pricing tools for hosts or renters. They could be used to get a baseline and then, based on added amenities or lack thereof that either the host or renter knows about, determine a fair price for the listing. 
+
+Further analysis using encoding software to "read" the description of a listing and determine amenities and other details could be used to improve the predictive ability of the models. Going outside of Seattle, even with a broader dataset, would probably result in a worse model as prices change greatly with location. 
+
+## Data and code
+
+- [Seattle Airbnb Open Data (Kaggle)](https://www.kaggle.com/datasets/airbnb/seattle): download `listings.csv` and `calendar.csv` into the project folder or its parent.
+- R packages: tidyverse, glmnet, lmtest, sandwich, car, knitr.
+- [glmnet documentation](https://glmnet.stanford.edu/)
+- [AI-use record](ai-use.qmd)
+- [Github](https://github.com/NathanPalmer410/seattle_airbnb_quarto_site)
