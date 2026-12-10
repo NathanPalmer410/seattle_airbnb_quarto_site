@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Nathan Palmer and Hyrum Gao">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-10">
 
 <title>Seattle Airbnb Prices by Bedrooms and Average Rating – Seattle Airbnb Prices</title>
 <style>
@@ -191,7 +191,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -217,36 +217,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV files may be in the website folder or its parent.</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>listings_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/listings.csv"</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>calendar_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/calendar.csv"</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>listing_prices <span class="ot">&lt;-</span> calendar_raw <span class="sc">|&gt;</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">price =</span> <span class="fu">parse_number</span>(<span class="fu">as.character</span>(price))) <span class="sc">|&gt;</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(available <span class="sc">%in%</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="st">"t"</span>, <span class="st">"TRUE"</span>), <span class="fu">is.finite</span>(price), price <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(listing_id) <span class="sc">|&gt;</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_price =</span> <span class="fu">mean</span>(price), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>listing_summary <span class="ot">&lt;-</span> listing_prices <span class="sc">|&gt;</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(listings_raw <span class="sc">|&gt;</span> <span class="fu">select</span>(id, host_response_time, property_type,</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    beds, bathrooms, bedrooms, number_of_reviews, review_scores_rating,</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    accommodates), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"listing_id"</span> <span class="ot">=</span> <span class="st">"id"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">average_rating =</span> review_scores_rating) <span class="sc">|&gt;</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(bedrooms), <span class="sc">!</span><span class="fu">is.na</span>(average_rating))</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>model_data <span class="ot">&lt;-</span> listing_summary <span class="sc">|&gt;</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(property_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"House"</span>, <span class="st">"Apartment"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">property_type =</span> <span class="fu">if_else</span>(property_type <span class="sc">==</span> <span class="st">"House"</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">host_response_time =</span> <span class="fu">na_if</span>(host_response_time, <span class="st">"N/A"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">host_response_time =</span> <span class="fu">factor</span>(host_response_time,</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"within an hour"</span>, <span class="st">"within a few hours"</span>, <span class="st">"within a day"</span>,</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>               <span class="st">"a few days or more"</span>)))</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>pct <span class="ot">&lt;-</span> <span class="cf">function</span>(b) <span class="dv">100</span> <span class="sc">*</span> <span class="fu">expm1</span>(b)</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">digits =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(x, <span class="at">digits =</span> digits, <span class="at">format =</span> <span class="st">"f"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(jsonlite)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV files may be in the website folder or its parent.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>listings_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/listings.csv"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>calendar_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/calendar.csv"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>listing_prices <span class="ot">&lt;-</span> calendar_raw <span class="sc">|&gt;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">price =</span> <span class="fu">parse_number</span>(<span class="fu">as.character</span>(price))) <span class="sc">|&gt;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(available <span class="sc">%in%</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="st">"t"</span>, <span class="st">"TRUE"</span>), <span class="fu">is.finite</span>(price), price <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(listing_id) <span class="sc">|&gt;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_price =</span> <span class="fu">mean</span>(price), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>listing_summary <span class="ot">&lt;-</span> listing_prices <span class="sc">|&gt;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(listings_raw <span class="sc">|&gt;</span> <span class="fu">select</span>(id, host_response_time, property_type,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    beds, bathrooms, bedrooms, number_of_reviews, review_scores_rating,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    accommodates), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"listing_id"</span> <span class="ot">=</span> <span class="st">"id"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">average_rating =</span> review_scores_rating) <span class="sc">|&gt;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(bedrooms), <span class="sc">!</span><span class="fu">is.na</span>(average_rating))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>model_data <span class="ot">&lt;-</span> listing_summary <span class="sc">|&gt;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(property_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"House"</span>, <span class="st">"Apartment"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">property_type =</span> <span class="fu">if_else</span>(property_type <span class="sc">==</span> <span class="st">"House"</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>         <span class="at">host_response_time =</span> <span class="fu">na_if</span>(host_response_time, <span class="st">"N/A"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">host_response_time =</span> <span class="fu">factor</span>(host_response_time,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"within an hour"</span>, <span class="st">"within a few hours"</span>, <span class="st">"within a day"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>               <span class="st">"a few days or more"</span>)))</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>pct <span class="ot">&lt;-</span> <span class="cf">function</span>(b) <span class="dv">100</span> <span class="sc">*</span> <span class="fu">expm1</span>(b)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">digits =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(x, <span class="at">digits =</span> digits, <span class="at">format =</span> <span class="st">"f"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -572,7 +573,84 @@ Figure&nbsp;2: Actual versus fitted nightly prices for the baseline, full, and L
 </section>
 <section id="ai-supported-extension" class="level2">
 <h2 class="anchored" data-anchor-id="ai-supported-extension">AI-supported extension</h2>
-<!-- Reserved for Hyrum: insert the actual extension, results, two independent checks, and approximately 125–175 words here.  You can use a graph or a chart if you want since I only used 3. -->
+<p>This extension is an interactive pricing advisor. It uses a user input for bedrooms, beds, bathrooms, guest capacity, review rating, review count, property type, and host response time. From there it uses the coefficients from our one-standard-error LASSO model to estimate a nightly price. Due to the model using only observational data, the results are only an extimate and not a guarenteed price.</p>
+<section id="airbnb-pricing-advisor" class="pricing-advisor" aria-labelledby="advisor-title">
+<div class="advisor-header">
+<div>
+<p class="advisor-kicker">
+SEATTLE AIRBNB · MODEL-BASED ESTIMATE
+</p>
+<h3 id="advisor-title" class="anchored">
+Explore a nightly price
+</h3>
+<p class="advisor-intro">
+Adjust the listing details to see how the fitted model responds.
+</p>
+</div>
+<span class="advisor-badge">LASSO · λ1se</span>
+</div>
+<h4 class="advisor-section-title anchored">
+Listing details
+</h4>
+<div class="advisor-grid">
+<label class="advisor-field" for="advisor-bedrooms">Bedrooms<input id="advisor-bedrooms" type="number" min="0" max="7" step="1" value="1"></label><label class="advisor-field" for="advisor-beds">Beds<input id="advisor-beds" type="number" min="1" max="15" step="1" value="1"></label><label class="advisor-field" for="advisor-bathrooms">Bathrooms<input id="advisor-bathrooms" type="number" min="0" max="5" step="0.5" value="1"></label><label class="advisor-field" for="advisor-accommodates">Guests accommodated<input id="advisor-accommodates" type="number" min="1" max="16" step="1" value="3"></label><label class="advisor-field" for="advisor-rating">Average review rating<input id="advisor-rating" type="number" min="20" max="100" step="0.1" value="96"></label><label class="advisor-field" for="advisor-reviews">Number of reviews<input id="advisor-reviews" type="number" min="1" max="404" step="1" value="14"></label><label class="advisor-field" for="advisor-property">Property type<select id="advisor-property"><option value="0">Apartment</option><option value="1">House</option></select></label><label class="advisor-field" for="advisor-response">Host response time<select id="advisor-response"><option value="within an hour">within an hour</option><option value="within a few hours">within a few hours</option><option value="within a day">within a day</option><option value="a few days or more">a few days or more</option></select></label>
+</div>
+<div class="advisor-result" aria-live="polite">
+<span>Estimated nightly price</span><strong id="advisor-price">—</strong><small>USD per night · model estimate</small>
+</div>
+<div class="advisor-explanation-card">
+<h4 class="anchored">
+What the model is using
+</h4>
+<p id="advisor-explanation" aria-live="polite">
+</p>
+</div>
+<p class="advisor-note">
+<strong>Keep in mind:</strong> This is a back-transformed prediction from historical listings, not a guaranteed quote. The model describes associations and does not show that changing a feature causes a price change.
+</p>
+</section>
+<style>.pricing-advisor{--advisor-ink:#222222;--advisor-muted:#717171;--advisor-coral:#ff5a5f;--advisor-coral-dark:#e00b41;--advisor-line:#ebebeb;max-width:980px;margin:2rem auto;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--advisor-line);border-radius:22px;background:linear-gradient(135deg,#fff7f6 0%,#fff 52%,#fffaf7 100%);box-shadow:0 18px 45px rgba(34,34,34,.10);color:var(--advisor-ink)}.advisor-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}.advisor-kicker{margin:0 0 .45rem;color:var(--advisor-coral-dark);font-size:.74rem;font-weight:800;letter-spacing:.1em}.advisor-header h3{margin:0;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.1;color:var(--advisor-ink)}.advisor-intro{margin:.55rem 0 0;color:var(--advisor-muted)}.advisor-badge{flex:none;padding:.45rem .75rem;border-radius:999px;background:#fff0ef;color:#b4232b;font-size:.78rem;font-weight:800}.advisor-section-title{margin:0 0 .75rem;font-size:1rem;color:var(--advisor-ink)}.advisor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem}.advisor-field{display:flex;flex-direction:column;gap:.4rem;padding:.8rem;border:1px solid var(--advisor-line);border-radius:13px;background:rgba(255,255,255,.9);font-size:.88rem;font-weight:700;color:var(--advisor-ink)}.advisor-field input,.advisor-field select{width:100%;box-sizing:border-box;border:1px solid #d6d6d6;border-radius:9px;background:#fff;padding:.62rem .7rem;color:#222;font:inherit;font-weight:500}.advisor-field input:focus,.advisor-field select:focus{outline:3px solid rgba(255,90,95,.25);border-color:var(--advisor-coral)}.advisor-result{display:flex;flex-direction:column;gap:.18rem;margin:1.2rem 0;padding:1rem 1.2rem;border-radius:16px;background:linear-gradient(115deg,#ff5a5f,#e00b41);color:#fff;box-shadow:0 10px 24px rgba(255,90,95,.22)}.advisor-result span{font-weight:700;font-size:.95rem}.advisor-result strong{font-size:clamp(2rem,5vw,3rem);line-height:1.05;letter-spacing:-.03em}.advisor-result small{opacity:.88}.advisor-explanation-card{padding:1rem 1.1rem;border-left:4px solid var(--advisor-coral);border-radius:0 12px 12px 0;background:#fff3f2}.advisor-explanation-card h4{margin:0 0 .35rem;color:#9f1d25;font-size:.95rem}.advisor-explanation-card p{margin:0;color:#5c3435;line-height:1.55}.advisor-note{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;background:#f7f7f7;color:#484848;font-size:.88rem;line-height:1.5}@media(max-width:560px){.advisor-header{flex-direction:column}.advisor-badge{align-self:flex-start}}</style>
+<script>(function(){const beta = {"(Intercept)":4.026,"host_response_timewithin a few hours":0,"host_response_timewithin a day":0,"host_response_timea few days or more":0,"property_type":-0.2079,"beds":0,"bathrooms":0.075,"bedrooms":0.0773,"number_of_reviews":0,"average_rating":0.0006,"accommodates":0.1587};const ids = ["advisor-bedrooms","advisor-beds","advisor-bathrooms","advisor-accommodates","advisor-rating","advisor-reviews","advisor-property","advisor-response"];const get = id => document.getElementById(id);function update(){const values = {"(Intercept)":1,bedrooms:Number(get("advisor-bedrooms").value),beds:Number(get("advisor-beds").value),bathrooms:Number(get("advisor-bathrooms").value),accommodates:Number(get("advisor-accommodates").value),average_rating:Number(get("advisor-rating").value),number_of_reviews:Number(get("advisor-reviews").value),property_type:Number(get("advisor-property").value)};let logPrice=Number(beta["(Intercept)"]||0);Object.keys(values).forEach(k=>{if(k!=="(Intercept)") logPrice+=Number(beta[k]||0)*values[k];});const response=get("advisor-response").value;Object.keys(beta).forEach(k=>{if(k.indexOf("host_response_time")===0){const level=k.slice("host_response_time".length);logPrice+=Number(beta[k]||0)*(response===level?1:0);}});const price=Math.exp(logPrice);get("advisor-price").textContent=Number.isFinite(price)?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(price):"Unavailable";const effects=Object.keys(beta).filter(k=>k!=="(Intercept)"&&Number(beta[k])!==0);const labels={bedrooms:"bedrooms",beds:"beds",bathrooms:"bathrooms",accommodates:"guest capacity",average_rating:"rating",number_of_reviews:"review count",property_type:"house versus apartment"};const phrases=effects.map(k=>{const b=Number(beta[k]);const pct=100*(Math.exp(b)-1);if(k.indexOf("host_response_time")===0){const level=k.slice("host_response_time".length);return "Compared with host response within an hour, "+level+" is associated with "+pct.toFixed(1)+"% in the fitted model.";}return "One additional "+(labels[k]||k)+" corresponds to a "+pct.toFixed(1)+"% difference in the fitted model.";});get("advisor-explanation").textContent=phrases.length?phrases.slice(0,3).join(" "):"The selected model has no nonzero predictor coefficients to explain.";}ids.forEach(id=>get(id).addEventListener("input",update));ids.forEach(id=>get(id).addEventListener("change",update));update();})();</script>
+<p>The first check, checks the percent difference in property types, and based on the model that we set up the difference in percent between a house and an apartment is -18.8 meaning an apartment is 18.8% more than a house on average. which I verified on the extension.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">expm1</span>(advisor_coef[<span class="st">"property_type"</span>]), <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The second check, checks that the extension is in line with what the LASSO Model that we created shows. For this we checked both models with the specifications of an Apartment with a host response time within an hour, 1 bedroom, 1 bedm 1 bathroom, 2 guests, a rating of 96, and 297 reviews. The expected price from both the model and extension is $95 so this check validates the extension.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>advisor_check_case <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">host_response_time =</span> <span class="fu">factor</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"within an hour"</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">levels</span>(model_data<span class="sc">$</span>host_response_time)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">property_type =</span> <span class="dv">0</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">beds =</span> <span class="dv">1</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">bathrooms =</span> <span class="dv">1</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">bedrooms =</span> <span class="dv">1</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">number_of_reviews =</span> <span class="dv">297</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">average_rating =</span> <span class="dv">96</span>,</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">accommodates =</span> <span class="dv">2</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>advisor_predictor_terms <span class="ot">&lt;-</span> <span class="fu">delete.response</span>(<span class="fu">terms</span>(full_formula))</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>advisor_check_x <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  advisor_predictor_terms,</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> advisor_check_case</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>)[, <span class="sc">-</span><span class="dv">1</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>advisor_expected_price <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">as.numeric</span>(<span class="fu">predict</span>(</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>  lasso_cv,</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">newx =</span> advisor_check_x,</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">s =</span> <span class="st">"lambda.1se"</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>)))</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>advisor_expected_price</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <p><a href="./ai-use.html">AI-use record</a></p>
 </section>
 <section id="what-this-means" class="level2">

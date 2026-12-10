@@ -32,8 +32,8 @@ library(jsonlite)
 
 # CSV files may be in the website folder or its parent.
 
-listings_raw <- read_csv("C:/Users/asian/Downloads/archive/listings.csv")
-calendar_raw <- read_csv("C:/Users/asian/Downloads/archive/calendar.csv")
+listings_raw <- read_csv("data/listings.csv")
+calendar_raw <- read_csv("data/calendar.csv")
 
 listing_prices <- calendar_raw |>
   mutate(price = parse_number(as.character(price))) |>
@@ -326,7 +326,6 @@ ggplot(comparison_data,
 
 ## AI-supported extension
 
-<!-- Reserved for Hyrum: insert the actual extension, results, two independent checks, and approximately 125–175 words here.  You can use a graph or a chart if you want since I only used 3. -->
 
 This extension is an interactive pricing advisor. It uses a user input for bedrooms, beds, bathrooms, guest capacity, review rating, review count, property type, and host response time. From there it uses the coefficients from our one-standard-error LASSO model to estimate a nightly price. Due to the model using only observational data, the results are only an extimate and not a guarenteed price. 
 
