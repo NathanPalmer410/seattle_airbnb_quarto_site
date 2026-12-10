@@ -9,8 +9,6 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: case-study.qmd
-        text: Case Study
       - href: ai-use.qmd
         text: AI Use
 

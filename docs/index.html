@@ -132,10 +132,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./case-study.html"> 
-<span class="menu-text">Case Study</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="./ai-use.html"> 
 <span class="menu-text">AI Use</span></a>
   </li>  
@@ -209,7 +205,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>We used <a href="https://www.kaggle.com/datasets/airbnb/seattle">Seattle Airbnb Open Data</a> listings and calendar files. Each observation in our analysis represents one listing, and the response is its average advertised nightly price in US dollars across available dates with positive observed prices. Ratings are measured on a 100-point scale.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#|</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span>
@@ -256,7 +252,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>After excluding listings without bedroom or rating information, 3095 listings remain. Prices range from $21.18 to $1301.82.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>baseline_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(mean_price) <span class="sc">~</span> bedrooms <span class="sc">+</span> average_rating, <span class="at">data =</span> listing_summary)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(baseline_model)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(baseline_model)<span class="sc">$</span>r.squared</span>
@@ -271,12 +267,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The estimated coefficient for average rating is 0.0043, corresponding to a 0.44% change in estimated median nightly price for each additional rating point, holding bedrooms constant.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(baseline_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(baseline_model)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(baseline_model))</span>
@@ -289,7 +285,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The full model includes host response time, property type, beds, bathrooms, bedrooms, number of reviews, rating and guest capacity. We chose these based on the intuition that these variables would have the greatest impact on price. Response time is categorical, with responses within an hour as the reference. After excluding incomplete records, 2546 listings remain.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>base_formula <span class="ot">&lt;-</span> <span class="fu">log</span>(mean_price) <span class="sc">~</span> bedrooms <span class="sc">+</span> average_rating</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>full_formula <span class="ot">&lt;-</span> <span class="fu">log</span>(mean_price) <span class="sc">~</span> host_response_time <span class="sc">+</span> property_type <span class="sc">+</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  beds <span class="sc">+</span> bathrooms <span class="sc">+</span> bedrooms <span class="sc">+</span> number_of_reviews <span class="sc">+</span> average_rating <span class="sc">+</span> accommodates</span>
@@ -301,12 +297,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>On the common sample, the baseline explains 35.2% of log-price variation, compared with 58.2% for the full model. This is a good sign that the full model does better, but we’ll need to re-examine after testing on out-of-sample data.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(expanded_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(expanded_model)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(expanded_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -324,7 +320,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The full model contains several potentially redundant predictors. LASSO penalizes the absolute sizes of regression coefficients, shrinking some to zero. We used the one-standard-error rule for our selection. Shrinkage helps to create a model that is less complex than the full model and might do better on out-of-sample data.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(full_formula, model_data)[, <span class="sc">-</span><span class="dv">1</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x_base <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(base_formula, model_data)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>x_full <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(full_formula, model_data)</span>
@@ -343,7 +339,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>path_colors <span class="ot">&lt;-</span> <span class="fu">hcl.colors</span>(<span class="fu">ncol</span>(x), <span class="st">"Dark 3"</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(<span class="fu">log</span>(lasso_cv<span class="sc">$</span>glmnet.fit<span class="sc">$</span>lambda),</span>
@@ -376,7 +372,7 @@ Figure&nbsp;1: LASSO coefficient paths (left) and ten-fold cross-validation erro
 <p>We compare the baseline, full regression and LASSO using five repeats of five-fold cross-validation. All models receive the same held-out listings in each fold. LASSO’s penalty is selected using a separate ten-fold inner cross-validation within each training set, preventing the outer validation outcomes from influencing tuning. We used root mean squared error (RMSE) on the log-price scale and mean absolute error (MAE) in dollars.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matrix-based OLS uses only training-supported columns if a rare level</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># is absent from a training fold; aliased coefficients are set to zero.</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ols_predict <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y, train, test) {</span>
@@ -445,7 +441,7 @@ Figure&nbsp;1: LASSO coefficient paths (left) and ten-fold cross-validation erro
 </div>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  cv_summary,</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">2</span>),</span>
@@ -506,7 +502,7 @@ Table&nbsp;1: Mean and standard deviation of log-price RMSE and mean absolute er
 <p>This figure shows each of our three regressions and their performance on predictions. The black dashed line represents perfect predictions, where predicted prices equal actual prices. We see that LASSO and the full model are almost completely on top of each other, with the baseline being further off. This visual further assists in choosing LASSO as our model, although the cross-validation results provide the stronger evidence for out-of-sample performance.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(expanded_model)[, <span class="sc">-</span><span class="dv">1</span>]</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>baseline_preds <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">predict</span>(</span>
@@ -614,14 +610,14 @@ What the model is using
 <p>The first check, checks the percent difference in property types, and based on the model that we set up the difference in percent between a house and an apartment is -18.8 meaning an apartment is 18.8% more than a house on average. which I verified on the extension.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">expm1</span>(advisor_coef[<span class="st">"property_type"</span>]), <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>The second check, checks that the extension is in line with what the LASSO Model that we created shows. For this we checked both models with the specifications of an Apartment with a host response time within an hour, 1 bedroom, 1 bedm 1 bathroom, 2 guests, a rating of 96, and 297 reviews. The expected price from both the model and extension is $95 so this check validates the extension.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Show code</summary>
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>advisor_check_case <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">host_response_time =</span> <span class="fu">factor</span>(</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"within an hour"</span>,</span>
