@@ -21,6 +21,7 @@ The regression model will perform the actual calculations. AI will assist with i
 **Date:** [11/6/2026]
 
 We plan to use AI assistance for:
+
 - Developing the interactive application in R and Quarto.
 - Connecting user inputs to predictions from our fitted regression model.
 - Developing clear explanations of model predictions for nontechnical users.
@@ -28,15 +29,15 @@ We plan to use AI assistance for:
 
 **Substantive prompt used:**
 
-I’m creating a regression case study about Seattle Airbnb listings. Our question is whether listing characteristics can help explain and predict nightly price. The response is average nightly price, and our predictors include bedrooms, beds, bathrooms, guest capacity, review rating, review count, property type, and host response time. Our baseline model predicts log nightly price from bedrooms and rating; we also use a one-standard-error LASSO model and repeated cross-validation. Help me build an interactive pricing advisor that uses the fitted LASSO model that will allow a user to input the predictors and give an estimate for the cost using the model. 
+I’m creating a regression case study about Seattle Airbnb listings. Our question is whether listing characteristics can help explain and predict nightly price. The response is average nightly price, and our predictors include bedrooms, beds, bathrooms, guest capacity, review rating, review count, property type, and host response time. Our baseline model predicts log nightly price from bedrooms and rating; we also use a one-standard-error LASSO model and repeated cross-validation. Help me build an interactive pricing advisor that uses the fitted LASSO model that will allow a user to input the predictors and give an estimate for the cost using the model.
 
 **Suggestions accepted or adapted:**
 
-The AI asked for more discription of the model and then was able to help implement it into an interactive display for users to input the predictors and see what the predicted price was which we accepted and adapted into out project. 
+The AI asked for a more detailed description of the model and then was able to help implement it into an interactive display for users to input the predictors and see what the predicted price was. We accepted and adapted this into our project.
 
 **Suggestions rejected or corrected:**
 
-The results seemed to work well from the prompt so there wasn't really much that was corrected or rejected. 
+The results generated from the prompt seemed to work well, so there wasn't really much that was corrected or rejected.
 
 ## Verification
 
